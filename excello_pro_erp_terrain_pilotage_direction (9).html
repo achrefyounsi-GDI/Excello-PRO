@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#071E3D">
+<title>EXCELLO PRO · ERP Terrain, Crédit & Pilotage Direction</title>
+<style>
+:root{
+  --navy:#071E3D;
+  --navy2:#0E3B75;
+  --navy3:#16529E;
+  --gold:#F5A623;
+  --gold2:#FFD166;
+  --teal:#0E7C86;
+  --sage:#15803D;
+  --cream:#FAF8F5;
+  --bg:#F1F5F9;
+  --card:#FFFFFF;
+  --tx:#0F172A;
+  --mut:#475569;
+  --ln:#DCE3EC;
+  --ok:#166534;
+  --warn:#92400E;
+  --bad:#991B1B;
+  --shadow:0 10px 28px -4px rgba(7,30,61,.08), 0 4px 10px -2px rgba(7,30,61,.04);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(at 12% 0%, rgba(245,166,35,.09) 0px, transparent 48%),
+    radial-gradient(at 88% 8%, rgba(14,59,117,.08) 0px, transparent 52%);
+  color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+  overflow-x:hidden;
+}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bellRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}}
+@keyframes floatAura{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.03)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* LOGIN CENTRÉ GLASSMORPHISM ERP 2027 */
+.auth-split{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 16px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(245,166,35,.22) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(14,124,134,.26) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(14,59,117,.14) 0%, transparent 60%),
+    linear-gradient(145deg,#041126 0%,#071E3D 48%,#0B3554 100%);
+}
+.auth-split::before{
+  content:"";
+  position:absolute;
+  inset:-40px;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(circle at center, black 35%, transparent 80%);
+  pointer-events:none;
+}
+.auth-split::after{
+  content:"";
+  position:absolute;
+  width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle, rgba(245,166,35,.16), transparent 70%);
+  top:-90px;right:-90px;
+  animation:floatAura 8s ease-in-out infinite;
+  pointer-events:none;
+}
+@media(max-width:860px){.auth-split{padding:14px}}
+.auth-pane{display:flex;align-items:center;justify-content:center;padding:8px;width:100%;background:transparent;position:relative;z-index:2}
+.auth-card{
+  width:100%;max-width:450px;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:28px;
+  padding:30px 26px;
+  box-shadow:0 32px 70px -12px rgba(4,17,38,.55), 0 0 0 1px rgba(255,255,255,.65) inset;
+  border-top:5px solid var(--gold);
+  animation:fadeSlideUp .4s cubic-bezier(.16,1,.3,1);
+}
+.auth-head{text-align:center;margin-bottom:18px}
+.gias-brand-box{
+  display:inline-flex;align-items:center;gap:12px;background:#fff;padding:10px 18px;
+  border-radius:18px;border:1px solid rgba(226,232,240,.9);
+  box-shadow:0 10px 25px rgba(7,30,61,.12);
+}
+.gias-brand-mini{display:inline-flex;align-items:center;gap:8px;background:#fff;padding:4px 11px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.slogan-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#F5A623 0%,#FFD166 50%,#F59E0B 100%);
+  color:#071E3D;padding:5px 14px;border-radius:99px;
+  font:800 11.5px sans-serif;letter-spacing:.35px;
+  box-shadow:0 6px 16px rgba(245,166,35,.38);
+}
+.auth-title{margin:8px 0 3px;font:800 23px inherit;color:var(--navy);letter-spacing:-0.02em}
+.auth-sub{font-size:12.5px;color:var(--mut);font-weight:600}
+.role-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;background:#EFF3F8;padding:5px;border-radius:14px}
+.role-tab{border:0;background:transparent;padding:8px 4px;border-radius:10px;font:700 11.5px inherit;color:var(--mut);cursor:pointer;transition:all .2s ease}
+.role-tab.on{background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(7,30,61,.12)}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin:0 0 5px}
+.fld input,.fld select,.fld textarea{
+  width:100%;padding:12px 14px;border:1.5px solid #D5DEE9;border-radius:13px;
+  font-size:14.5px;font-family:inherit;background:#F8FAFC;color:var(--navy);font-weight:600;
+  transition:all .2s ease;
+}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--navy2);background:#fff;box-shadow:0 0 0 4px rgba(14,59,117,.14)}
+.btn-primary{
+  width:100%;border:0;min-height:48px;border-radius:14px;padding:13px 16px;
+  background:linear-gradient(135deg,#071E3D 0%,#0E3B75 55%,#13569D 100%);color:#fff;
+  font:800 14.5px inherit;cursor:pointer;
+  box-shadow:0 12px 26px -6px rgba(7,30,61,.42);
+  border-bottom:3px solid var(--gold);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 30px -6px rgba(7,30,61,.5)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-link{background:none;border:0;color:var(--teal);font:700 12.5px inherit;cursor:pointer;padding:6px 0;text-decoration:underline;display:inline-block}
+.err-box{background:#FEE2E2;border-left:4px solid #DC2626;color:#991B1B;padding:10px 13px;border-radius:11px;font-size:12.5px;font-weight:700;margin-bottom:12px;display:none}
+.ok-box{background:#DCFCE7;border-left:4px solid #16A34A;color:#166534;padding:10px 13px;border-radius:11px;font-size:12.5px;font-weight:700;margin-bottom:12px;display:none}
+.quick-accounts{margin-top:16px;padding-top:14px;border-top:1px dashed #CBD5E1}
+.qa-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.qa-chip{
+  background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:6px 11px;
+  font-size:11.5px;font-weight:800;color:var(--navy);cursor:pointer;
+  transition:all .16s ease;
+}
+.qa-chip:hover{background:linear-gradient(135deg,#071E3D,#0E3B75);color:#FFD166;border-color:#071E3D;transform:translateY(-1px)}
+
+/* HEADER & FLOATING ACTION DOCK 2027 */
+header{
+  background:linear-gradient(125deg,#041126 0%,#08254D 52%,#0E4A7B 100%);
+  color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:25;border-bottom:3px solid var(--gold);
+  box-shadow:0 12px 30px -8px rgba(4,17,38,.38);
+}
+.brand-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.hdr-actions{display:flex;align-items:center;gap:6px}
+.notif-bell-btn{
+  position:relative;display:inline-flex;align-items:center;gap:5px;
+  background:rgba(245,166,35,.22);border:1px solid rgba(255,209,102,.55);color:#FFD166;
+  padding:5px 10px;border-radius:99px;font:800 11.5px sans-serif;cursor:pointer;
+}
+.notif-bell-btn.has-unread .bell-ico{display:inline-block;animation:bellRing 1.6s ease-in-out infinite}
+.notif-pill-cnt{background:#DC2626;color:#fff;border-radius:99px;padding:1px 6px;font-size:10px;font-weight:800}
+.logout-btn{background:rgba(220,38,38,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:5px 10px;font:700 11.5px sans-serif;cursor:pointer;white-space:nowrap}
+header h1{margin:0;font:800 17px inherit}
+header small{display:block;color:#CBE0F8;font-size:12px;margin-top:1px}
+
+main{padding:14px 12px 108px;max-width:1100px;margin:0 auto}
+main.mobile-mode{max-width:650px}
+
+nav.mob-dock{
+  position:fixed;bottom:10px;left:10px;right:10px;max-width:640px;margin:0 auto;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.9);border-radius:20px;
+  display:flex;z-index:25;overflow:hidden;
+  box-shadow:0 16px 40px rgba(7,30,61,.18), 0 0 0 1px rgba(7,30,61,.05);
+}
+nav.mob-dock button{flex:1;border:0;background:none;padding:8px 2px 9px;min-height:58px;font:700 10px inherit;color:var(--mut);cursor:pointer;position:relative;transition:all .18s ease}
+nav.mob-dock button span.ico{display:block;font-size:16px;margin-bottom:2px;transition:transform .18s ease}
+nav.mob-dock button.on{color:var(--navy);box-shadow:inset 0 3px 0 var(--gold);background:linear-gradient(180deg,rgba(245,166,35,.15),transparent)}
+nav.mob-dock button.on span.ico{transform:scale(1.14)}
+.badge-nav{position:absolute;top:4px;right:10%;background:#DC2626;color:#fff;font:800 9.5px sans-serif;padding:1px 5px;border-radius:99px}
+.bo-mob-dock{display:none}
+@media(max-width:860px){
+  .bo-mob-dock{display:flex}
+  .bo-desktop-tabs{display:none}
+}
+
+.card{
+  background:rgba(255,255,255,.97);border-radius:18px;padding:15px 16px;margin-bottom:11px;
+  border:1px solid rgba(226,232,240,.9);
+  box-shadow:0 10px 26px -8px rgba(7,30,61,.1), 0 2px 6px rgba(7,30,61,.04);
+  animation:fadeSlideUp .26s cubic-bezier(.16,1,.3,1);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.card:hover{transform:translateY(-1px);box-shadow:0 14px 32px -10px rgba(7,30,61,.14)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.kpis4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:13px}
+.kpi{
+  background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);
+  border:1px solid rgba(220,227,236,.95);border-top:4px solid var(--navy2);
+  border-radius:16px;padding:12px 9px;text-align:center;
+  box-shadow:0 10px 24px -8px rgba(7,30,61,.09);
+  transition:transform .16s ease;
+}
+.kpi:hover{transform:translateY(-2px)}
+.kpi:nth-child(2){border-top-color:#16A34A}
+.kpi:nth-child(3){border-top-color:var(--gold)}
+.kpi:nth-child(4){border-top-color:var(--teal)}
+.kpi b{display:block;font:800 18px inherit;color:var(--navy);margin-bottom:2px}
+.kpi:nth-child(2) b{color:#15803D}
+.kpi:nth-child(3) b{color:#B45309}
+.kpi:nth-child(4) b{color:var(--teal)}
+.kpi span{font-size:11px;font-weight:600;color:var(--mut);display:block}
+.pct-pill{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;font:800 10.5px sans-serif}
+
+.bar{height:11px;background:#E2E8F0;border-radius:99px;overflow:hidden}
+.bar i{
+  display:block;height:100%;
+  background:linear-gradient(90deg,#0E7C86 0%,#22C55E 50%,#F5A623 100%);
+  background-size:200% 100%;
+  border-radius:99px;transition:width .45s cubic-bezier(.16,1,.3,1);
+  animation:shimmer 3.2s linear infinite;
+}
+
+.kpi-diag{background:linear-gradient(135deg,#071E3D 0%,#13488A 100%);color:#fff;border-radius:16px;padding:13px 14px;margin-bottom:12px;border-left:5px solid var(--gold);box-shadow:var(--shadow)}
+.kpi-diag .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.kpi-diag .dttl{font:800 11.5px sans-serif;letter-spacing:.6px;color:#FFD166;text-transform:uppercase}
+.kpi-row-item{background:rgba(255,255,255,.10);border-radius:10px;padding:8px 10px;margin-bottom:7px}
+.kpi-row-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:4px}
+.kpi-row-top span.val{color:#FFD166;font-weight:800}
+.mini-bar{height:7px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#38BDF8,#4ADE80,#FACC15);border-radius:99px}
+
+.prime-banner{background:linear-gradient(135deg,#1E1B4B 0%,#312E81 60%,#0F766E 100%);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px;border-left:5px solid var(--gold2);box-shadow:var(--shadow)}
+.prime-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
+.prime-cell{background:rgba(255,255,255,.12);border-radius:9px;padding:6px 4px}
+.prime-cell b{display:block;font:800 14.5px inherit;color:#FDE047}
+.prime-cell span{font-size:10px;color:#E0E7FF}
+
+.day-banner{background:linear-gradient(135deg,#0E7C86 0%,#0F766E 100%);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px;border-left:5px solid var(--gold)}
+.day-banner .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.day-banner .ttl{font:800 12px sans-serif;text-transform:uppercase;color:#FEF08A}
+.day-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin-top:6px}
+.day-cell{background:rgba(255,255,255,.14);border-radius:9px;padding:7px 4px}
+.day-cell b{display:block;font:800 16px inherit}
+.day-cell span{font-size:10.5px;color:#E0F2FE}
+
+.ord-box{background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #16A34A;border-radius:10px;padding:9px 11px;margin-top:8px;font-size:12.5px}
+.ord-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #E2E8F0}
+.ord-line:last-child{border-bottom:0}
+
+input[type=search],input[type=number],input[type=date],input[type=text],input[type=password],input[type=file],textarea,select{
+  width:100%;padding:11px 12px;border:1.5px solid var(--ln);border-radius:10px;
+  font-size:14px;font-family:inherit;background:#FFFBEB;color:var(--navy);font-weight:600;min-height:42px;
+}
+input[type=search]{background:#fff;color:var(--tx);font-weight:400;margin-bottom:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:9px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:20px;padding:7px 12px;min-height:35px;font:700 12px inherit;white-space:nowrap;color:var(--mut);cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.qbtn{background:#F0FDFA;border-color:#99F6E4;color:#0F766E}
+
+.pdv-badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE;margin-right:4px}
+.fam-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;background:#0A2E5C;color:#FFD166}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.nm{font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--mut)}
+.pr{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:800 13px sans-serif;color:#fff;flex:none}
+.pA{background:linear-gradient(135deg,#F5A623,#D97706)}.pB{background:linear-gradient(135deg,#0E7C86,#0A5C63)}.pC{background:#8E9BAE}
+.obj{font:800 15.5px inherit;color:var(--navy2);text-align:right;flex:none}
+.tag{display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.d-ok{background:#DCFCE7;color:var(--ok)}.d-lim{background:#FEF3C7;color:var(--warn)}.d-rup{background:#FEE2E2;color:var(--bad)}.d-ns{background:#E5E7EB;color:#4B5563}
+.back{border:0;background:none;color:var(--navy2);font:700 14.5px sans-serif;padding:6px 0;cursor:pointer}
+label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin:8px 0 4px}
+button.main{width:100%;border:0;min-height:44px;background:linear-gradient(135deg,#071E3D 0%,#13488A 100%);color:#fff;border-radius:12px;padding:11px 14px;font:700 13.5px inherit;margin-top:8px;cursor:pointer;border-bottom:3px solid var(--gold)}
+button.wa-btn{background:linear-gradient(135deg,#15803D 0%,#16A34A 100%);border-bottom:3px solid #BBF7D0}
+button.danger-btn{background:linear-gradient(135deg,#991B1B 0%,#DC2626 100%);border-bottom:3px solid #FECACA}
+button.sec-btn{background:#fff;color:var(--navy);border:1.5px solid var(--ln)}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:520px){.btn-grid{grid-template-columns:1fr}}
+.action-dock-bar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln)}
+.action-dock-bar button{width:auto;min-width:145px;margin-top:0}
+h2{font:800 16px inherit;color:var(--navy);margin:15px 0 8px;padding-left:10px;border-left:4px solid var(--gold)}
+.empty{text-align:center;color:var(--mut);padding:22px}
+.report-box{background:#0F172A;color:#E2E8F0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;padding:12px;border-radius:12px;white-space:pre-wrap;max-height:240px;overflow-y:auto}
+.brand-foot{text-align:center;margin:18px 0 6px;padding:11px;border-top:1px dashed var(--ln);color:var(--mut);font-size:11.5px}
+.brand-foot strong{color:var(--navy)}
+
+.notif-item{border-left:5px solid var(--navy2);background:#fff;transition:all .15s ease}
+.notif-item.unread{background:linear-gradient(90deg,#FFFBEB 0%,#FFFFFF 35%);border-left-color:var(--gold)}
+.notif-item.cat-CREDIT{border-left-color:#7C3AED}
+.notif-item.cat-MISSION{border-left-color:#0E7C86}
+.notif-item.cat-RAPPORT{border-left-color:#15803D}
+.mission-card{border-left:5px solid #D97706;background:linear-gradient(180deg,#FFFDF7,#FFFFFF)}
+.mission-card.done{border-left-color:#16A34A;opacity:.92}
+.credit-card{border-left:5px solid #7C3AED;background:linear-gradient(180deg,#FAF5FF,#FFFFFF)}
+.credit-card.overdue{border-left-color:#DC2626;background:linear-gradient(180deg,#FEF2F2,#FFFFFF)}
+.credit-card.settled{border-left-color:#16A34A;background:linear-gradient(180deg,#F0FDF4,#FFFFFF)}
+.rep-msg-card{border-left:5px solid var(--navy2)}
+.directive-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:8px 10px;margin-top:8px;font-size:12.5px;color:#1E3A8A}
+.step-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.step-pill{border:1px solid var(--ln);background:#F8FAFC;border-radius:8px;padding:6px 2px;font:700 10.5px sans-serif;text-align:center;cursor:pointer;color:var(--mut)}
+.step-pill.on{background:var(--navy);color:#FFD166;border-color:var(--navy)}
+
+.filter-panel{background:#fff;border:1px solid var(--ln);border-top:4px solid var(--navy2);border-radius:15px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.filter-grid label{margin:0 0 3px;font-size:11px;color:var(--mut);text-transform:uppercase}
+.filter-grid select{min-height:38px;padding:7px 9px;font-size:12.5px;background:#F8FAFC}
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--ln);background:#fff}
+table.bo-tbl{width:100%;border-collapse:collapse;font-size:12.5px;text-align:left}
+table.bo-tbl th{background:var(--navy);color:#fff;padding:10px 10px;font-weight:700;white-space:nowrap}
+table.bo-tbl td{padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+table.bo-tbl tr:hover{background:#F8FAFC}
+.zone-card{border-left:5px solid var(--teal)}
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:9px 17px;border-radius:99px;font-size:12.5px;font-weight:700;border-left:4px solid var(--gold);opacity:0;pointer-events:none;transition:all .22s ease;z-index:999;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// === DONNÉES MAÎTRES EXCELLO PRO (10 FAMILLES EXCLUSIVEMENT, SANS MARQUE) ===
+var EXCELLO = {
+  users: [
+    {id:"DG",name:"Directeur Général",role:"DG",level:1,zone:"NATIONAL",depot:"Siège National EXCELLO",focus:"Cockpit Stratégique & Exécutif"},
+    {id:"DC",name:"Directeur Commercial",role:"DC",level:2,zone:"NATIONAL",depot:"Siège National EXCELLO",focus:"Performance Commerciale & Mix 10 Familles"},
+    {id:"MCV",name:"Manager Circuit Vente Directe",role:"MCV",level:3,zone:"NATIONAL",depot:"Siège National EXCELLO",focus:"Pilotage National des 3 Zones"},
+    {id:"NORD",name:"Chef de Zone NORD",role:"CDZ",level:4,zone:"NORD",depot:"Direction Zone Nord",focus:"Terrain, Coaching & Validation · Nord"},
+    {id:"SAHEL",name:"Chef de Zone SAHEL / CENTRE",role:"CDZ",level:4,zone:"SAHEL",depot:"Direction Zone Sahel",focus:"Terrain, Coaching & Validation · Sahel"},
+    {id:"SUD",name:"Chef de Zone SUD",role:"CDZ",level:4,zone:"SUD",depot:"Direction Zone Sud",focus:"Terrain, Coaching & Validation · Sud"},
+    {id:"IT",name:"Service IT · Admin Système",role:"IT",level:0,zone:"ADMIN",depot:"DSI EXCELLO",focus:"Administration Comptes & Sécurité"},
+    {id:"GES",name:"Gestionnaire Exploitation",role:"GES",level:0,zone:"ADMIN",depot:"Administration Ventes",focus:"Clients, Stocks & Plafonds Crédit"},
+    {id:"RVD006",name:"RVD006 · La Marsa / Soukra",role:"REP",level:5,zone:"NORD",depot:"Dépôt Bir Kassaa",secteur:"La Soukra · Chotrana · La Marsa",cities:["LA SOUKRA","CHOTRANA","LA MARSA"]},
+    {id:"RVD017",name:"RVD017 · Ariana Ville",role:"REP",level:5,zone:"NORD",depot:"Dépôt Bir Kassaa",secteur:"Ariana Ville · Riadh Landlous",cities:["ARIANA VILLE","RIADH LANDLOUS","BORJ LOUZIR"]},
+    {id:"RVD018",name:"RVD018 · El Menzah 9",role:"REP",level:5,zone:"NORD",depot:"Dépôt Bir Kassaa",secteur:"El Menzah 9 · Mutuelleville",cities:["EL MENZAH 9","MUTUELLEVILLE","EL MANAR"]},
+    {id:"RVD020",name:"RVD020 · Ennasr / Menzah 5",role:"REP",level:5,zone:"NORD",depot:"Dépôt Bir Kassaa",secteur:"Nouvelle Ariana · Ennasr 2",cities:["NOUVELLE ARIANA","MENZAH 5","ENNASR 2"]},
+    {id:"RVD021",name:"RVD021 · Cap Bon Kélibia",role:"REP",level:5,zone:"NORD",depot:"Dépôt Bouargoub",secteur:"Kélibia · Menzel Temime",cities:["KELIBIA","MENZEL TEMIME"]},
+    {id:"RVD022",name:"RVD022 · Cap Bon El Haouaria",role:"REP",level:5,zone:"NORD",depot:"Dépôt Bouargoub",secteur:"El Haouaria · Korba · Nabeul",cities:["EL HAOUARIA","KORBA","NABEUL"]},
+    {id:"RVD026",name:"RVD026 · Bizerte / El Alia",role:"REP",level:5,zone:"NORD",depot:"Dépôt Menzel Djemil",secteur:"Bizerte · El Alia",cities:["BIZERTE","EL ALIA"]},
+    {id:"RVD028",name:"RVD028 · Sfax Sud",role:"REP",level:5,zone:"SAHEL",depot:"Dépôt Sfax",secteur:"Sfax Sud · Skhira · Mahrès",cities:["SFAX SUD","SKHIRA","MAHRES"]},
+    {id:"RVD029",name:"RVD029 · Sfax Nord",role:"REP",level:5,zone:"SAHEL",depot:"Dépôt Sfax",secteur:"Sfax Nord · Agareb · Regueb",cities:["SFAX NORD","AGAREB","REGUEB"]},
+    {id:"RVD030",name:"RVD030 · Mahdia / Monastir",role:"REP",level:5,zone:"SAHEL",depot:"Dépôt Sahline",secteur:"Mahdia · Monastir · Moknine",cities:["MAHDIA","MONASTIR","MOKNINE"]},
+    {id:"RVD031",name:"RVD031 · Sousse / Kairouan",role:"REP",level:5,zone:"SAHEL",depot:"Dépôt Sahline",secteur:"Sousse · Kairouan · Msaken",cities:["SOUSSE","KAIROUAN","MSAKEN"]},
+    {id:"RVD032",name:"RVD032 · Gabès / Médenine",role:"REP",level:5,zone:"SUD",depot:"Dépôt Gabès",secteur:"Gabès · Médenine · Kébili",cities:["GABES","MEDENINE","KEBILI"]},
+    {id:"RVD034",name:"RVD034 · Zied Aroua (Djerba)",role:"REP",level:5,zone:"SUD",depot:"Dépôt Djerba",secteur:"Djerba · Zarzis · Tataouine",cities:["HOUMET ESSOUK","MIDOUN","ZARZIS","TATAOUINE"]},
+    {id:"RVD036",name:"RVD036 · Gafsa / Kasserine",role:"REP",level:5,zone:"SUD",depot:"Dépôt Gafsa",secteur:"Gafsa · Kasserine · Tozeur",cities:["GAFSA","KASSERINE","TOZEUR"]}
+  ],
+  pdvTypes: ["Alimentation Générale","Supérette","Hammas","Drug Store","Épicerie Fine","Twabli"],
+  families: [
+    {code:"Biscuit",label:"Biscuit",kg_per_ctn:1.5,dt_per_kg:22.0},
+    {code:"CAPSULE",label:"Café Capsule",kg_per_ctn:0.1,dt_per_kg:180.0},
+    {code:"MOULU",label:"Café Moulu",kg_per_ctn:4.8,dt_per_kg:43.0},
+    {code:"SOLUBLE",label:"Café Soluble",kg_per_ctn:1.0,dt_per_kg:115.0},
+    {code:"Céréales",label:"Céréales",kg_per_ctn:5.0,dt_per_kg:32.0},
+    {code:"Chips",label:"Chips",kg_per_ctn:3.0,dt_per_kg:62.0},
+    {code:"Chocolat",label:"Chocolat",kg_per_ctn:1.8,dt_per_kg:46.0},
+    {code:"Confiture",label:"Confiture",kg_per_ctn:4.56,dt_per_kg:11.5},
+    {code:"Croissant",label:"Croissant",kg_per_ctn:1.0,dt_per_kg:13.0},
+    {code:"Miel",label:"Miel",kg_per_ctn:3.0,dt_per_kg:41.0}
+  ],
+  reps: {}
+};
+
+(function initPortfolioData() {
+  var prefixes = {
+    "Alimentation Générale": ["ALIMENTATION", "EPICERIE", "MAGASIN", "ETS", "COMMERCE"],
+    "Supérette": ["SUPERETTE", "MINI MARKET", "EXPRESS MARKET", "FAMILY MARKET", "CITY SHOP"],
+    "Hammas": ["HAMMAS", "ROASTERY", "GRILLERIE", "HAMMAS EL BARAKA", "HAMMAS ESSAADA"],
+    "Drug Store": ["DRUG STORE", "KIOSQUE", "POINT CHAUD", "STOP SHOP"],
+    "Épicerie Fine": ["EPICERIE FINE", "GOURMET SHOP", "PANIER DE LUXE", "DELICES"],
+    "Twabli": ["TWABLI", "STAND", "ETAL", "MARCHE"]
+  };
+  var noms = ["BEN SALEM","TRABELSI","GHARBI","AYARI","JEBALI","CHAABANE","MAHDHAOUI","BOUAZIZI","KHELIFI","MEJRI","HAMMAMI","SAIDI","DRIDI","TLILI","ZOUARI","KAROUI","HADDAD","SELLAMI","BELHAJ","KARRAY","CHEBBI","AMRI","OUESLATI","BOUKHRIS"];
+  var prenoms = ["MOHAMED","ALI","AHMED","YOUSSEF","KARIM","SAMI","WALID","ANIS","SOUFIENE","HATEM","NABIL","TARAK","MEHDI","ZIED","AMINE","FATMA","SONIA","LEILA","RIM","AMEL","NADIA"];
+  var seed = 20261216;
+  function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+  function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+
+  EXCELLO.users.filter(function(u) { return u.role === 'REP'; }).forEach(function(u, idxU) {
+    var rid = u.id;
+    var famStock = EXCELLO.families.map(function(f, fi) {
+      var baseCtn = [165, 85, 58, 95, 32, 68, 38, 44, 52, 34][fi];
+      var ctn = Math.round(baseCtn * (0.7 + ((idxU + fi) % 5) * 0.12) * 10) / 10;
+      if (rid === 'RVD034' && f.code === 'Miel') ctn = 12.0;
+      if (rid === 'RVD006' && f.code === 'CAPSULE') ctn = 0.0;
+      if (rid === 'RVD028' && f.code === 'Chocolat') ctn = 14.0;
+      return {
+        code: f.code,
+        label: f.label,
+        ctn: ctn,
+        kg: Math.round(ctn * f.kg_per_ctn * 10) / 10,
+        status: ctn >= 20 ? 'En stock' : (ctn > 0 ? 'Stock faible' : 'Rupture')
+      };
+    });
+
+    var famObjKg = {}, famRealKg = {}, famOctKg = {}, famNovKg = {};
+    EXCELLO.families.forEach(function(f) {
+      var oKg = Math.round((45 + rnd() * 210) * 10) / 10;
+      famObjKg[f.code] = oKg;
+      famRealKg[f.code] = 0;
+      famOctKg[f.code] = Math.round(oKg * (0.72 + rnd() * 0.35) * 10) / 10;
+      famNovKg[f.code] = Math.round(oKg * (0.78 + rnd() * 0.38) * 10) / 10;
+    });
+
+    var clients = [], orders = [], totCa = 0, actCnt = 0, totFams = 0;
+    for (var ci = 0; ci < 24; ci++) {
+      var ccode = 'C' + rid.slice(3) + ('00' + (ci + 1)).slice(-3);
+      var pdv = EXCELLO.pdvTypes[(ci + idxU) % EXCELLO.pdvTypes.length];
+      var city = pick(u.cities);
+      var cname = pick(prefixes[pdv]) + ' ' + pick(prenoms) + ' ' + pick(noms);
+      var prio = ci < 5 ? 'A' : (ci < 14 ? 'B' : 'C');
+      var kgObj = Math.round((prio === 'A' ? 28 + rnd() * 22 : (prio === 'B' ? 11 + rnd() * 12 : 4 + rnd() * 6)) * 10) / 10;
+      var caHist = prio === 'A' ? Math.round(4500 + rnd() * 7500) : (prio === 'B' ? Math.round(1400 + rnd() * 2200) : Math.round(350 + rnd() * 800));
+      var octKg = Math.round(kgObj * (0.7 + rnd() * 0.4) * 10) / 10;
+      var novKg = Math.round(kgObj * (0.75 + rnd() * 0.45) * 10) / 10;
+
+      var hasOrd = (ci % 2 === 0) || (prio === 'A' && ci !== 3);
+      var kgReal = 0, lastDt = '22/11/2026';
+      var recos = [];
+      for (var ri = 0; ri < 3; ri++) {
+        var rf = EXCELLO.families[(ci + ri * 3) % EXCELLO.families.length];
+        var stObj = famStock.find(function(x) { return x.code === rf.code; });
+        recos.push({
+          code: rf.code,
+          label: rf.label,
+          lastDate: '14/08/2026',
+          months: 4 + (ri % 4),
+          stockCtn: stObj.ctn,
+          sugKg: Math.round(rf.kg_per_ctn * (prio === 'A' ? 3 : 2) * 10) / 10,
+          status: stObj.status
+        });
+      }
+
+      if (hasOrd) {
+        actCnt++;
+        var nF = prio === 'A' ? 4 : (prio === 'B' ? 3 : 2);
+        var lines = [], ordDt = 0, ordKg = 0;
+        for (var fi = 0; fi < nF; fi++) {
+          var cf = EXCELLO.families[(ci * 2 + fi) % EXCELLO.families.length];
+          var mult = prio === 'A' ? 3 : 2;
+          var lKg = Math.round(cf.kg_per_ctn * mult * 10) / 10;
+          var lDt = Math.round(lKg * cf.dt_per_kg * 10) / 10;
+          lines.push({ code: cf.code, label: cf.label, kg: lKg, dt: lDt });
+          ordKg += lKg; ordDt += lDt;
+          famRealKg[cf.code] = Math.round((famRealKg[cf.code] + lKg) * 10) / 10;
+        }
+        kgReal = Math.round(ordKg * 10) / 10;
+        ordDt = Math.round(ordDt * 10) / 10;
+        totCa += ordDt;
+        lastDt = '12/12/2026';
+        totFams += nF;
+        orders.push({ cid: ccode, cname: cname, pdv: pdv, date: lastDt, nFac: 1, ca: ordDt, kg: kgReal, nFam: nF, lines: lines });
+      }
+      clients.push([ccode, cname, city, caHist, kgReal, kgObj, prio, lastDt, pdv, recos, octKg, novKg]);
+    }
+
+    EXCELLO.reps[rid] = {
+      rep: u.name,
+      rep_id: rid,
+      zone: u.zone,
+      secteur: u.secteur,
+      ref: '16/12/2026',
+      depot: u.depot,
+      ca_real: Math.round(totCa * 10) / 10,
+      c: clients,
+      s: famStock,
+      v: orders.sort(function(a, b) { return b.kg - a.kg; }),
+      q: {
+        okg: famObjKg,
+        kg: famRealKg,
+        octKg: famOctKg,
+        novKg: famNovKg,
+        objAct: 19,
+        act: actCnt,
+        objSku: 4.5,
+        sku: Math.round((totFams / Math.max(1, actCnt)) * 100) / 100,
+        objDrop: 195.0,
+        drop: Math.round(totCa / Math.max(1, actCnt))
+      }
+    };
+  });
+})();
+
+var FAM_MAP = {};
+EXCELLO.families.forEach(function(f) { FAM_MAP[f.code] = f; });
+
+// Logo SVG vectoriel fidèle à GIAS DISTRIBUTION · "GDI J'y crois"
+function getGiasLogoSVG(heightPx) {
+  var h = heightPx || 44;
+  var w = Math.round(h * 2.15);
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 430 200" xmlns="http://www.w3.org/2000/svg" aria-label="GIAS DISTRIBUTION - GDI J\'y crois">'
+    + '<defs>'
+    + '<linearGradient id="giasGold" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F5A623"/><stop offset="50%" stop-color="#FFD166"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>'
+    + '<linearGradient id="giasNavy" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0A366C"/><stop offset="100%" stop-color="#051E40"/></linearGradient>'
+    + '</defs>'
+    + '<path d="M 135 16 C 35 32, 8 92, 32 142 C 56 190, 155 198, 345 174 C 175 186, 75 176, 52 132 C 30 88, 56 36, 135 16 Z" fill="url(#giasNavy)"/>'
+    + '<path d="M 142 12 C 32 24, 2 84, 24 136 C 46 186, 148 202, 360 176 C 170 192, 64 176, 40 128 C 18 82, 46 28, 142 12 Z" fill="url(#giasGold)"/>'
+    + '<text x="84" y="102" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="88" fill="url(#giasNavy)" letter-spacing="-2">GI</text>'
+    + '<polygon points="227,36 190,102 208,102 227,67 246,102 264,102" fill="url(#giasNavy)"/>'
+    + '<polygon points="227,66 213,102 241,102" fill="#F5A623"/>'
+    + '<text x="266" y="102" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="88" fill="url(#giasNavy)" letter-spacing="-2">S</text>'
+    + '<text x="90" y="128" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="21" fill="#F5A623" letter-spacing="8.5">DISTRIBUTION</text>'
+    + '<text x="148" y="166" font-family="Brush Script MT, Segoe Script, Comic Sans MS, cursive" font-style="italic" font-weight="700" font-size="34" fill="#0A366C">GDI J’y crois</text>'
+    + '<path d="M 192 178 Q 272 164 352 163" stroke="#F5A623" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    + '<line x1="358" y1="145" x2="372" y2="132" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>'
+    + '<line x1="364" y1="157" x2="383" y2="152" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>'
+    + '<line x1="363" y1="169" x2="380" y2="173" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>'
+    + '</svg>';
+}
+
+var AUTH_KEY       = 'excello_auth_v8';
+var SESS_KEY       = 'excello_sess_v8';
+var REPORTS_KEY    = 'excello_reports_v8';
+var MISSIONS_KEY   = 'excello_missions_v8';
+var PWD_REQ_KEY    = 'excello_pwd_req_v8';
+var STOCK_REQ_KEY  = 'excello_stock_req_v8';
+var CREDITS_KEY    = 'excello_credits_v8';
+var CREDIT_ELIG_K  = 'excello_credit_elig_v8';
+var NOTIFS_KEY     = 'excello_notifs_v8';
+var PRIME_CFG_KEY  = 'excello_prime_cfg_v8';
+var PRIME_W_KEY    = 'excello_prime_weights_v8';
+function loadAuthStore() {
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}'); } catch(e) { store = {}; }
+  EXCELLO.users.forEach(function(u) {
+    if (!store[u.id]) store[u.id] = { pass: '12345', mustChange: false, active: true, lastLogin: null };
+  });
+  localStorage.setItem(AUTH_KEY, JSON.stringify(store));
+  return store;
+}
+function saveAuthStore(s) { localStorage.setItem(AUTH_KEY, JSON.stringify(s)); }
+function getSession() { try { return JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null'); } catch(e) { return null; } }
+function setSession(u) { if (u) sessionStorage.setItem(SESS_KEY, JSON.stringify(u)); else sessionStorage.removeItem(SESS_KEY); }
+function loadList(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) { return []; } }
+function saveList(key, arr) {
+  try { localStorage.setItem(key, JSON.stringify(arr)); } catch(e) {}
+  if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(key, arr);
+}
+function loadPrimeBudget() { var v = Number(localStorage.getItem(PRIME_CFG_KEY)); return (v > 0) ? v : 100; }
+function savePrimeBudget(val) {
+  var v = String(Math.max(10, Number(val) || 100));
+  localStorage.setItem(PRIME_CFG_KEY, v);
+  if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(PRIME_CFG_KEY, Number(v));
+}
+function loadPrimeBudget() { var v = Number(localStorage.getItem(PRIME_CFG_KEY)); return (v > 0) ? v : 100; }
+function savePrimeBudget(val) { localStorage.setItem(PRIME_CFG_KEY, String(Math.max(10, Number(val) || 100))); }
+function loadPrimeWeights() {
+  var def = { resp: 35, mis: 40, spd: 25 };
+  try {
+    var w = JSON.parse(localStorage.getItem(PRIME_W_KEY) || 'null');
+    if (w && (Number(w.resp) + Number(w.mis) + Number(w.spd) === 100)) {
+      return { resp: Number(w.resp), mis: Number(w.mis), spd: Number(w.spd) };
+    }
+  } catch(e) {}
+  return def;
+}
+function savePrimeWeights(resp, mis, spd) {
+  var obj = { resp: Number(resp), mis: Number(mis), spd: Number(spd) };
+  localStorage.setItem(PRIME_W_KEY, JSON.stringify(obj));
+  if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(PRIME_W_KEY, obj);
+}
+function saveAuthStore(s) {
+  localStorage.setItem(AUTH_KEY, JSON.stringify(s));
+  if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(AUTH_KEY, s);
+}
+function todayISO() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function addDaysISO(iso, days) {
+  var p = String(iso).split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function diffDaysISO(fromIso, toIso) {
+  var p1 = String(fromIso).split('-'), p2 = String(toIso).split('-');
+  if (p1.length !== 3 || p2.length !== 3) return 0;
+  var d1 = new Date(Number(p1[0]), Number(p1[1]) - 1, Number(p1[2]));
+  var d2 = new Date(Number(p2[0]), Number(p2[1]) - 1, Number(p2[2]));
+  return Math.round((d2 - d1) / 86400000);
+}
+function nowFR() {
+  var d = new Date();
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+function fm(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function fm1(x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function fm2(x) { return (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); }
+function pctR(num, den) { return den > 0 ? Math.round((num / den) * 100) : 0; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fd(x) { if (!x) return ''; var p = String(x).split('-'); return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : x; }
+
+function pushNotification(recipients, category, title, body, refId, targetTab) {
+  var list = loadList(NOTIFS_KEY);
+  var uniq = [];
+  (recipients || []).forEach(function(id) { if (id && uniq.indexOf(id) < 0) uniq.push(id); });
+  list.unshift({
+    id: 'NTF-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+    recipients: uniq,
+    category: category || 'SYSTEME',
+    title: title,
+    body: body,
+    refId: refId || '',
+    targetTab: targetTab || '',
+    createdAt: nowFR(),
+    readBy: {}
+  });
+  saveList(NOTIFS_KEY, list.slice(0, 200));
+}
+
+function getSupervisorsForRep(repId) {
+  var rep = EXCELLO.reps[repId];
+  var z = rep ? rep.zone : '';
+  var res = ['DG', 'DC', 'MCV'];
+  EXCELLO.users.forEach(function(u) { if (u.role === 'CDZ' && u.zone === z) res.push(u.id); });
+  return res;
+}
+function getSupervisorsForLevel(level, zone) {
+  var res = [];
+  EXCELLO.users.forEach(function(u) {
+    if (u.level >= 1 && u.level < level && (u.zone === 'NATIONAL' || u.zone === zone)) res.push(u.id);
+  });
+  return res;
+}
+function getUserNotifications(userId) {
+  return loadList(NOTIFS_KEY).filter(function(n) { return (n.recipients || []).indexOf(userId) >= 0; });
+}
+
+function getCreditEligibleMap() {
+  var mp = {};
+  try { mp = JSON.parse(localStorage.getItem(CREDIT_ELIG_K) || '{}'); } catch(e) { mp = {}; }
+  Object.keys(EXCELLO.reps).forEach(function(rid) {
+    if (!mp[rid] || !Array.isArray(mp[rid]) || mp[rid].length === 0) {
+      var sorted = EXCELLO.reps[rid].c.slice().sort(function(a, b) { return b[3] - a[3]; });
+      mp[rid] = sorted.slice(0, 5).map(function(c) { return c[0]; });
+    }
+  });
+  localStorage.setItem(CREDIT_ELIG_K, JSON.stringify(mp));
+  return mp;
+}
+function saveCreditEligibleMap(mp) { localStorage.setItem(CREDIT_ELIG_K, JSON.stringify(mp)); }
+
+function requiredRoleForAmount(amount) {
+  if (amount > 1500) return 'DG';
+  if (amount >= 700) return 'MCV';
+  return 'ANY';
+}
+function canRoleApproveAmount(role, amount) {
+  if (amount > 1500) return role === 'DG';
+  if (amount >= 700) return (role === 'MCV' || role === 'DC' || role === 'DG');
+  return (role === 'CDZ' || role === 'MCV' || role === 'DC' || role === 'DG');
+}
+function getCreditAlertStatus(cr) {
+  if (cr.status !== 'APPROVED' || cr.settled) return null;
+  var diff = diffDaysISO(todayISO(), cr.dueDateISO);
+  if (diff < 0) return { type: 'OVERDUE', days: Math.abs(diff), label: '⚠️ Échéance dépassée de ' + Math.abs(diff) + ' j' };
+  if (diff === 0) return { type: 'TODAY', days: 0, label: '🚨 Échéance AUJOURD\'HUI' };
+  if (diff === 1) return { type: 'J_MINUS_1', days: 1, label: '⏰ Alerte J-1 · Échéance demain' };
+  return { type: 'UPCOMING', days: diff, label: '📅 Échéance dans ' + diff + ' j' };
+}
+
+function seedInitialData() {
+  var eligMap = getCreditEligibleMap();
+  Object.keys(EXCELLO.reps).forEach(function(rid) {
+    var k = 'excello_rep_v8_' + rid;
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(k) || '{}'); } catch(e) { s = {}; }
+    var elig = eligMap[rid] || [];
+    var changed = false;
+    [1, 2].forEach(function(idx) {
+      var cid = elig[idx];
+      if (cid && !s[cid]) {
+        s[cid] = {
+          s: 'Commande prise',
+          d: todayISO(),
+          obs: 'Commande en cours de livraison ce jour',
+          fams: [{ code: 'Biscuit', kg: 6.0 }, { code: 'MOULU', kg: 4.8 }]
+        };
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem(k, JSON.stringify(s));
+  });
+
+  if (!localStorage.getItem(MISSIONS_KEY)) {
+    saveList(MISSIONS_KEY, [
+      {
+        id: 'MIS-101', fromId: 'NORD', fromName: 'Chef de Zone NORD (Niveau 4)', fromLevel: 4,
+        targetType: 'ZONE', targetValue: 'NORD', category: 'Focus Famille en retard', family: 'Miel', priority: 'Urgente',
+        title: 'Accélération sur la famille Miel (Objectif semaine)',
+        desc: 'Priorité sur la famille Miel auprès des Supérettes et Épiceries Fines de la zone Nord.',
+        createdAt: '15/12/2026 08:30',
+        progressByUser: { 'RVD006': { pct: 75, stage: 'Relance clients', pdvCount: 6, kgDone: 18.0, note: '6 PDV livrés sur La Marsa', updatedAt: '16/12/2026 10:15' } }
+      },
+      {
+        id: 'MIS-102', fromId: 'DG', fromName: 'Directeur Général (Niveau 1)', fromLevel: 1,
+        targetType: 'LEVEL', targetValue: '4', category: 'Accélération de rythme', family: 'Chocolat', priority: 'Urgente',
+        title: 'Plan d\'action régional Q4 · Famille Chocolat & Biscuit',
+        desc: 'Mobiliser les équipes terrain de chaque zone pour sécuriser l\'atterrissage de fin d\'année.',
+        createdAt: '15/12/2026 09:00', progressByUser: {}
+      }
+    ]);
+  }
+
+  if (!localStorage.getItem(CREDITS_KEY)) {
+    var r34 = EXCELLO.reps['RVD034'];
+    var c34_1 = r34.c.find(function(x) { return x[0] === (eligMap['RVD034'] || [])[0]; }) || r34.c[0];
+    var c34_3 = r34.c.find(function(x) { return x[0] === (eligMap['RVD034'] || [])[3]; }) || r34.c[3];
+    var r06 = EXCELLO.reps['RVD006'];
+    var c06_1 = r06.c.find(function(x) { return x[0] === (eligMap['RVD006'] || [])[0]; }) || r06.c[0];
+
+    saveList(CREDITS_KEY, [
+      {
+        id: 'CRD-3401', repId: 'RVD034', repName: r34.rep, zone: 'SUD',
+        clientId: c34_1[0], clientName: c34_1[1], amount: 920, payMode: 'Chèque', days: 15,
+        createdDateISO: addDaysISO(todayISO(), -14), dueDateISO: addDaysISO(todayISO(), 1),
+        orderKgToday: 26.4, status: 'APPROVED', requiredRole: 'MCV',
+        approvals: [
+          { byId: 'SUD', byName: 'Chef de Zone SUD', role: 'CDZ', level: 4, at: '02/12/2026 11:20' },
+          { byId: 'MCV', byName: 'Manager Circuit Vente Directe', role: 'MCV', level: 3, at: '02/12/2026 14:05' }
+        ],
+        settled: false, settlement: null, createdAt: '02/12/2026 10:30'
+      },
+      {
+        id: 'CRD-3402', repId: 'RVD034', repName: r34.rep, zone: 'SUD',
+        clientId: c34_3[0], clientName: c34_3[1], amount: 1180, payMode: 'Traite', days: 20,
+        createdDateISO: todayISO(), dueDateISO: addDaysISO(todayISO(), 20),
+        orderKgToday: 18.8, status: 'PENDING_MCV', requiredRole: 'MCV',
+        approvals: [{ byId: 'SUD', byName: 'Chef de Zone SUD', role: 'CDZ', level: 4, at: nowFR() }],
+        settled: false, settlement: null, createdAt: nowFR()
+      },
+      {
+        id: 'CRD-0601', repId: 'RVD006', repName: r06.rep, zone: 'NORD',
+        clientId: c06_1[0], clientName: c06_1[1], amount: 580, payMode: 'Espèces', days: 10,
+        createdDateISO: todayISO(), dueDateISO: addDaysISO(todayISO(), 10),
+        orderKgToday: 15.6, status: 'PENDING', requiredRole: 'ANY',
+        approvals: [], settled: false, settlement: null, createdAt: nowFR()
+      }
+    ]);
+  }
+}
+
+function canUserAssignTo(sender, targetType, targetValue) {
+  if (sender.level < 1 || sender.level > 4) return false;
+  if (targetType === 'LEVEL') { var lvl = Number(targetValue); return lvl > sender.level && lvl <= 4; }
+  if (targetType === 'ALL_REPS') return sender.level <= 3;
+  if (targetType === 'ZONE') return sender.zone === 'NATIONAL' || sender.zone === targetValue;
+  if (targetType === 'REP') { var r = EXCELLO.reps[targetValue]; return r && (sender.zone === 'NATIONAL' || r.zone === sender.zone); }
+  return false;
+}
+function isMissionForUser(m, user) {
+  if (!m.fromLevel || m.fromLevel >= user.level) return false;
+  if (m.targetType === 'LEVEL' && String(user.level) === String(m.targetValue)) {
+    return !m.zoneScope || m.zoneScope === 'NATIONAL' || m.zoneScope === user.zone;
+  }
+  if (user.role === 'REP') {
+    if (m.targetType === 'ALL_REPS') return true;
+    if (m.targetType === 'ZONE' && m.targetValue === user.zone) return true;
+    if (m.targetType === 'REP' && m.targetValue === user.id) return true;
+  }
+  return false;
+}
+function isMissionInUserSubPerimeter(m, user) {
+  if (user.level < 1 || user.level > 4) return false;
+  if (m.fromId === user.id) return true;
+  if (!m.fromLevel || m.fromLevel < user.level) return false;
+  if (user.zone === 'NATIONAL') return true;
+  if (m.targetType === 'ZONE' && m.targetValue === user.zone) return true;
+  if (m.targetType === 'REP') { var r = EXCELLO.reps[m.targetValue]; return r && r.zone === user.zone; }
+  return false;
+}
+function getExpectedRecipientsForMission(m) {
+  if (m.targetType === 'REP') { var u = EXCELLO.users.find(function(x) { return x.id === m.targetValue; }); return u ? [u] : []; }
+  if (m.targetType === 'ZONE') return EXCELLO.users.filter(function(x) { return x.role === 'REP' && x.zone === m.targetValue; });
+  if (m.targetType === 'ALL_REPS') return EXCELLO.users.filter(function(x) { return x.role === 'REP'; });
+  if (m.targetType === 'LEVEL') {
+    return EXCELLO.users.filter(function(x) {
+      return String(x.level) === String(m.targetValue) && (!m.zoneScope || m.zoneScope === 'NATIONAL' || m.zoneScope === x.zone);
+    });
+  }
+  return [];
+}
+
+function computeUserPrime(targetUser) {
+  var maxPrime = loadPrimeBudget();
+  var w = loadPrimeWeights();
+  var allMissions = loadList(MISSIONS_KEY).filter(function(m) { return isMissionForUser(m, targetUser); });
+  var allNotifs = getUserNotifications(targetUser.id);
+  var readNotifs = allNotifs.filter(function(n) { return !!(n.readBy || {})[targetUser.id]; }).length;
+  var notifRespPct = allNotifs.length > 0 ? Math.round((readNotifs / allNotifs.length) * 100) : 90;
+
+  var missionPct = 100;
+  if (allMissions.length > 0) {
+    var sumP = 0;
+    allMissions.forEach(function(m) { var pr = (m.progressByUser || {})[targetUser.id]; sumP += pr ? (Number(pr.pct) || 0) : 0; });
+    missionPct = Math.round(sumP / allMissions.length);
+  }
+
+  var activityPct = 85, speedPct = 85;
+  if (targetUser.role === 'REP') {
+    var repD = EXCELLO.reps[targetUser.id];
+    var localS = {};
+    try { localS = JSON.parse(localStorage.getItem('excello_rep_v8_' + targetUser.id) || '{}'); } catch(e) {}
+    var visCount = 0;
+    Object.keys(localS).forEach(function(cid) {
+      var z = localS[cid] || {};
+      if ((z.fams && z.fams.length > 0) || (z.s && z.s !== 'À visiter')) visCount++;
+    });
+    var repsSent = loadList(REPORTS_KEY).filter(function(r) { return r.repId === targetUser.id; }).length;
+    var scanPct = repD ? pctR(repD.q.act + visCount, repD.c.length) : 70;
+    activityPct = Math.min(100, Math.round(scanPct * 0.7 + Math.min(30, repsSent * 15 + 15)));
+
+    var myCredits = loadList(CREDITS_KEY).filter(function(c) { return c.repId === targetUser.id && c.status === 'APPROVED' && !c.settled; });
+    var overdueCnt = myCredits.filter(function(c) { return diffDaysISO(todayISO(), c.dueDateISO) < 0; }).length;
+    speedPct = Math.max(40, Math.min(100, Math.round(notifRespPct * 0.65 + (overdueCnt === 0 ? 35 : 10))));
+  } else if (targetUser.role === 'CDZ') {
+    var zReps = loadList(REPORTS_KEY).filter(function(r) { return r.zone === targetUser.zone; });
+    var valReps = zReps.filter(function(r) { return !!(r.readBy || {})[targetUser.id]; }).length;
+    var repValPct = zReps.length > 0 ? Math.round((valReps / zReps.length) * 100) : 92;
+    activityPct = Math.round(repValPct * 0.6 + notifRespPct * 0.4);
+    var zCreds = loadList(CREDITS_KEY).filter(function(c) { return c.zone === targetUser.zone; });
+    var treatedCreds = zCreds.filter(function(c) { return c.status !== 'PENDING'; }).length;
+    speedPct = zCreds.length > 0 ? Math.round((treatedCreds / zCreds.length) * 100) : 90;
+  }
+
+  var score = Math.min(100, Math.max(0, Math.round((activityPct * w.resp + missionPct * w.mis + speedPct * w.spd) / 100)));
+  return { user: targetUser, responsePct: activityPct, missionPct: missionPct, speedPct: speedPct, score: score, amount: Math.round((score / 100) * maxPrime * 10) / 10, maxPrime: maxPrime, weights: w };
+}
+
+function getEffectiveStockForRep(repId) {
+  var r = EXCELLO.reps[repId];
+  if (!r) return [];
+  var adj = {};
+  try { adj = JSON.parse(localStorage.getItem('excello_stock_adj_v8') || '{}'); } catch(e) { adj = {}; }
+  return r.s.map(function(item) {
+    var key = r.depot + '::' + item.code;
+    var ctn = Math.max(0, Math.round((item.ctn + Number(adj[key] || 0)) * 10) / 10);
+    var fInfo = FAM_MAP[item.code] || { kg_per_ctn: 1 };
+    return { code: item.code, label: item.label, ctn: ctn, kg: Math.round(ctn * fInfo.kg_per_ctn * 10) / 10, status: ctn >= 20 ? 'En stock' : (ctn > 0 ? 'Stock faible' : 'Rupture') };
+  });
+}
+function getStockAlertsForUser(user) {
+  var alerts = [], seen = {};
+  Object.values(EXCELLO.reps).forEach(function(r) {
+    if (user.role === 'REP' && r.rep_id !== user.id) return;
+    if (user.role === 'CDZ' && r.zone !== user.zone) return;
+    getEffectiveStockForRep(r.rep_id).forEach(function(st) {
+      if (st.ctn < 20) {
+        var key = r.depot + '::' + st.code;
+        if (!seen[key]) {
+          seen[key] = true;
+          alerts.push({ depot: r.depot, zone: r.zone, repId: r.rep_id, code: st.code, label: st.label, ctn: st.ctn, kg: st.kg, severity: st.ctn <= 0 ? 'RUPTURE' : 'FAIBLE' });
+        }
+      }
+    });
+  });
+  return alerts.sort(function(a, b) { return a.ctn - b.ctn; });
+}
+
+var toastEl = document.createElement('div');
+toastEl.id = 'toast';
+document.body.appendChild(toastEl);
+var toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 2700);
+}
+
+function boot() {
+  seedInitialData();
+  var store = loadAuthStore();
+  var sess = getSession();
+  if (!sess) { renderLogin(); return; }
+  var user = EXCELLO.users.find(function(u) { return u.id === sess.id; });
+  if (!user || !store[user.id] || !store[user.id].active) {
+    setSession(null);
+    renderLogin('Compte désactivé ou introuvable. Contactez le Service IT.');
+    return;
+  }
+  if (user.role === 'REP') launchRepApp(user);
+  else launchBackOffice(user);
+}
+function logout() { setSession(null); showToast('🔒 Déconnexion réussie'); renderLogin(); }
+
+function openChangeOwnPasswordModal(user) {
+  var oldM = document.getElementById('pwModal');
+  if (oldM) oldM.remove();
+  var m = document.createElement('div');
+  m.id = 'pwModal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(4,17,38,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999;backdrop-filter:blur(4px)';
+  m.innerHTML = '<div style="background:#fff;border-radius:20px;padding:22px;max-width:390px;width:100%;border-top:5px solid #F5A623;box-shadow:0 24px 60px rgba(0,0,0,.35)">'
+    + '<div style="font:800 17px inherit;color:#071E3D;margin-bottom:4px">🔑 Modifier mon mot de passe</div>'
+    + '<div class="sub" style="margin-bottom:10px">Compte : <b>' + esc(user.name) + '</b> (' + esc(user.id) + ')</div>'
+    + '<div class="err-box" id="mPwErr"></div>'
+    + '<div class="fld"><label>Nouveau mot de passe (min. 4 caractères)</label><input type="password" id="mPw1" placeholder="Saisir le nouveau mot de passe"></div>'
+    + '<div class="fld"><label>Confirmer le mot de passe</label><input type="password" id="mPw2" placeholder="Confirmer"></div>'
+    + '<div class="btn-grid"><button type="button" class="main sec-btn" id="mPwClose" style="margin-top:0">Annuler</button><button type="button" class="main" id="mPwSave" style="margin-top:0">✅ Enregistrer</button></div></div>';
+  document.body.appendChild(m);
+  document.getElementById('mPwClose').onclick = function() { m.remove(); };
+  document.getElementById('mPwSave').onclick = function() {
+    var p1 = (document.getElementById('mPw1').value || '').trim();
+    var p2 = (document.getElementById('mPw2').value || '').trim();
+    var err = document.getElementById('mPwErr');
+    if (p1.length < 4) { err.style.display = 'block'; err.textContent = '⚠️ Minimum 4 caractères.'; return; }
+    if (p1 !== p2) { err.style.display = 'block'; err.textContent = '❌ Les mots de passe ne correspondent pas.'; return; }
+    var st = loadAuthStore();
+    st[user.id].pass = p1; st[user.id].mustChange = false;
+    saveAuthStore(st); m.remove(); showToast('🔐 Mot de passe mis à jour !');
+  };
+}
+
+// === 1. ÉCRAN DE CONNEXION CENTRÉ ===
+function renderLogin(errMsg, okMsg) {
+  var root = document.getElementById('root');
+  var h = '<div class="auth-split">'
+    + '<div class="auth-pane"><div class="auth-card">'
+    + '<div class="auth-head"><div class="gias-brand-box" style="margin-bottom:8px;padding:6px 14px">' + getGiasLogoSVG(44) + '</div>'
+    + '<div><span class="slogan-pill">★ GDI J’y crois · EXCELLO PRO</span></div>'
+    + '<div class="auth-title" style="margin-top:8px">Connexion à votre espace</div>'
+    + '<div class="auth-sub">Accès direct sécurisé · Direction, Zones, IT & Terrain</div></div>'
+    + '<div class="err-box" id="lerr"' + (errMsg ? ' style="display:block"' : '') + '>' + esc(errMsg || '') + '</div>'
+    + '<div class="ok-box" id="lok"' + (okMsg ? ' style="display:block"' : '') + '>' + esc(okMsg || '') + '</div>'
+    + '<div id="loginFormArea">'
+    + '<div class="fld"><label>Identifiant (Code fonction ou Matricule RVD)</label><input type="text" id="uid" placeholder="Ex: DG, DC, MCV, NORD, IT, RVD034..." autocomplete="username"></div>'
+    + '<div class="fld"><label>Mot de passe</label><input type="password" id="upw" value="12345" placeholder="Mot de passe initial : 12345" autocomplete="current-password"></div>'
+    + '<button class="btn-primary" id="btnLogin">🔐 Se connecter directement</button>'
+    + '<div style="text-align:center;margin-top:8px"><button type="button" class="btn-link" id="btnForgotOpen">🔑 Mot de passe oublié ? Demander une réinitialisation au Service IT</button></div>'
+    + '</div>'
+    + '<div id="forgotFormArea" style="display:none">'
+    + '<div style="background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12.5px;color:#78350F"><b>Assistance Service IT :</b> Saisissez votre identifiant. Une demande officielle sera transmise immédiatement à l\'espace <b>Service IT</b>.</div>'
+    + '<div class="fld"><label>Votre Identifiant (ex: RVD034, NORD, DC...)</label><input type="text" id="fUid" placeholder="Saisir votre identifiant"></div>'
+    + '<div class="fld"><label>Motif / Commentaire (optionnel)</label><input type="text" id="fNote" placeholder="Ex: Oubli mot de passe..."></div>'
+    + '<button class="btn-primary" id="btnSendResetReq">📨 Envoyer la demande au Service IT</button>'
+    + '<div style="text-align:center;margin-top:8px"><button type="button" class="btn-link" id="btnForgotBack">← Retour à la connexion</button></div>'
+    + '</div>'
+    + '<div class="quick-accounts"><div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:8px">⚡ Accès rapide par profil (clic pour ouvrir directement)</div>'
+    + '<div class="role-tabs"><button type="button" class="role-tab on" data-rtab="DIR">🏢 Direction & Zones</button><button type="button" class="role-tab" data-rtab="REP">🚚 Terrain (14 RVD)</button><button type="button" class="role-tab" data-rtab="ADM">⚙️ IT & Gestion</button></div>'
+    + '<div class="qa-grid" id="qaGrid"></div>'
+    + '<div class="sub" style="margin-top:8px">Mot de passe initial : <b>12345</b> (accès direct sans blocage · modifiable à tout moment via <b>🔑 MDP</b>).</div></div>'
+    + '</div></div></div>';
+  root.innerHTML = h;
+
+  var rTab = 'DIR';
+  function fillQaGrid() {
+    var list = EXCELLO.users.filter(function(u) {
+      if (rTab === 'DIR') return u.level >= 1 && u.level <= 4;
+      if (rTab === 'REP') return u.role === 'REP';
+      return u.role === 'IT' || u.role === 'GES';
+    });
+    document.getElementById('qaGrid').innerHTML = list.map(function(u) { return '<button type="button" class="qa-chip" data-qa="' + esc(u.id) + '">' + esc(u.id) + '</button>'; }).join('');
+    var qas = root.querySelectorAll('[data-qa]');
+    for (var i = 0; i < qas.length; i++) {
+      qas[i].onclick = function() {
+        var idVal = this.getAttribute('data-qa');
+        var st = loadAuthStore()[idVal];
+        document.getElementById('uid').value = idVal;
+        document.getElementById('upw').value = st ? st.pass : '12345';
+        doLogin();
+      };
+    }
+  }
+  fillQaGrid();
+
+  var rtabs = root.querySelectorAll('[data-rtab]');
+  for (var t = 0; t < rtabs.length; t++) {
+    rtabs[t].onclick = function() {
+      rTab = this.getAttribute('data-rtab');
+      for (var k = 0; k < rtabs.length; k++) rtabs[k].className = 'role-tab' + (rtabs[k].getAttribute('data-rtab') === rTab ? ' on' : '');
+      fillQaGrid();
+    };
+  }
+
+  document.getElementById('btnForgotOpen').onclick = function() {
+    document.getElementById('loginFormArea').style.display = 'none';
+    document.getElementById('forgotFormArea').style.display = 'block';
+    document.getElementById('fUid').value = document.getElementById('uid').value;
+  };
+  document.getElementById('btnForgotBack').onclick = function() {
+    document.getElementById('forgotFormArea').style.display = 'none';
+    document.getElementById('loginFormArea').style.display = 'block';
+  };
+  document.getElementById('btnSendResetReq').onclick = function() {
+    var rawId = (document.getElementById('fUid').value || '').trim().toUpperCase();
+    var note = (document.getElementById('fNote').value || '').trim();
+    var errEl = document.getElementById('lerr'), okEl = document.getElementById('lok');
+    errEl.style.display = 'none'; okEl.style.display = 'none';
+    var user = EXCELLO.users.find(function(u) { return u.id.toUpperCase() === rawId; });
+    if (!user) { errEl.style.display = 'block'; errEl.textContent = '❌ Identifiant introuvable.'; return; }
+    var reqs = loadList(PWD_REQ_KEY);
+    reqs.unshift({ id: 'REQ-' + Date.now(), userId: user.id, userName: user.name, role: user.role, zone: user.zone, note: note || 'Demande de réinitialisation', date: nowFR(), status: 'EN_ATTENTE' });
+    saveList(PWD_REQ_KEY, reqs);
+    document.getElementById('forgotFormArea').style.display = 'none';
+    document.getElementById('loginFormArea').style.display = 'block';
+    okEl.style.display = 'block'; okEl.textContent = '✅ Demande transmise au Service IT pour ' + user.id + '.';
+  };
+
+  function doLogin() {
+    var rawId = (document.getElementById('uid').value || '').trim().toUpperCase();
+    var pw = (document.getElementById('upw').value || '').trim();
+    var errEl = document.getElementById('lerr');
+    var store = loadAuthStore();
+    var user = EXCELLO.users.find(function(u) { return u.id.toUpperCase() === rawId; });
+    if (!user) { errEl.style.display = 'block'; errEl.textContent = '❌ Identifiant inconnu.'; return; }
+    if (!store[user.id].active) { errEl.style.display = 'block'; errEl.textContent = '⛔ Compte désactivé. Contactez le Service IT.'; return; }
+    if (store[user.id].pass !== pw) { errEl.style.display = 'block'; errEl.textContent = '❌ Mot de passe incorrect.'; return; }
+    store[user.id].lastLogin = nowFR(); saveAuthStore(store); setSession({ id: user.id }); boot();
+  }
+  document.getElementById('btnLogin').onclick = doLogin;
+  document.getElementById('upw').onkeydown = function(e) { if (e.key === 'Enter') doLogin(); };
+  document.getElementById('uid').onkeydown = function(e) { if (e.key === 'Enter') document.getElementById('upw').focus(); };
+}
+
+function renderNotificationsPanel(user) {
+  var allNotifs = getUserNotifications(user.id);
+  var unreadCnt = allNotifs.filter(function(n) { return !(n.readBy || {})[user.id]; }).length;
+  var h = '<div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1">🔔 Centre de Notifications (' + allNotifs.length + ')</h2>'
+    + (unreadCnt > 0 ? '<button class="chip qbtn" id="btnMarkAllRead">✓ Tout marquer lu (' + unreadCnt + ')</button>' : '')
+    + '</div>';
+  if (allNotifs.length === 0) {
+    h += '<div class="empty">Aucune notification reçue pour le moment.</div>';
+  } else {
+    allNotifs.forEach(function(n) {
+      var isRead = !!(n.readBy || {})[user.id];
+      var catIco = n.category === 'CREDIT' ? '💳' : (n.category === 'MISSION' ? '🎯' : (n.category === 'RAPPORT' ? '📊' : '🔔'));
+      h += '<div class="card notif-item cat-' + esc(n.category) + (isRead ? '' : ' unread') + '">'
+        + '<div class="row"><div class="grow">'
+        + '<span class="tag ' + (isRead ? 'd-ns' : 'd-lim') + '">' + catIco + ' ' + esc(n.category) + '</span> '
+        + '<span class="sub">' + esc(n.createdAt) + '</span>'
+        + '<div class="nm" style="white-space:normal;margin-top:5px">' + esc(n.title) + '</div>'
+        + '<div class="sub" style="margin-top:3px;color:var(--tx)">' + esc(n.body) + '</div></div>'
+        + (n.targetTab ? '<button class="chip" data-ntfgo="' + esc(n.id) + '" data-ntftab="' + esc(n.targetTab) + '">Ouvrir →</button>' : '')
+        + '</div></div>';
+    });
+  }
+  return h;
+}
+function bindNotificationsEvents(container, user, rerenderFn, navigateFn) {
+  var btnAll = container.querySelector('#btnMarkAllRead');
+  if (btnAll) {
+    btnAll.onclick = function() {
+      var all = loadList(NOTIFS_KEY);
+      all.forEach(function(n) { if ((n.recipients || []).indexOf(user.id) >= 0) { n.readBy = n.readBy || {}; n.readBy[user.id] = nowFR(); } });
+      saveList(NOTIFS_KEY, all); showToast('✓ Toutes les notifications marquées comme lues'); rerenderFn();
+    };
+  }
+  var gos = container.querySelectorAll('[data-ntfgo]');
+  for (var i = 0; i < gos.length; i++) {
+    gos[i].onclick = function() {
+      var nid = this.getAttribute('data-ntfgo'), tab = this.getAttribute('data-ntftab');
+      var all = loadList(NOTIFS_KEY), item = all.find(function(x) { return x.id === nid; });
+      if (item) { item.readBy = item.readBy || {}; item.readBy[user.id] = nowFR(); saveList(NOTIFS_KEY, all); }
+      navigateFn(tab);
+    };
+  }
+}
+
+// === 2. ESPACE REPRÉSENTANT (NIVEAU 5) ===
+function launchRepApp(user) {
+  var D = EXCELLO.reps[user.id];
+  var K = 'excello_rep_v8_' + user.id;
+  var S = {};
+  try { S = JSON.parse(localStorage.getItem(K) || '{}'); } catch(e) { S = {}; }
+  function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch(e) {} updBadges(); showToast('✅ Saisie enregistrée'); }
+
+  var root = document.getElementById('root');
+  root.innerHTML = '<header>'
+    + '<div class="brand-bar"><div class="gias-brand-mini">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
+    + '<div class="hdr-actions">'
+    + '<span class="slogan-pill" style="font-size:10.5px;padding:3px 9px">★ GDI J’y crois</span>'
+    + '<button class="notif-bell-btn" id="btnNotifRep"><span class="bell-ico">🔔</span><span class="notif-pill-cnt" id="ntfCntRep">0</span></button>'
+    + '<button class="chip" id="btnChgPwRep" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
+    + '<button class="logout-btn" id="btnOut">🚪 Quitter</button></div></div>'
+    + '<h1>' + esc(D.rep) + '</h1>'
+    + '<small>Niveau 5 · Zone ' + esc(D.zone) + ' · ' + esc(D.depot) + ' · Au ' + esc(D.ref) + '</small>'
+    + '</header>'
+    + '<main id="app" class="mobile-mode"></main>'
+    + '<nav class="mob-dock">'
+    + '<button id="n1" class="on"><span class="ico">🏠</span>Accueil</button>'
+    + '<button id="n2"><span class="ico">👥</span>Clients</button>'
+    + '<button id="n3"><span class="ico">💳</span>Crédit<i class="badge-nav" id="crbdg" style="display:none">0</i></button>'
+    + '<button id="n4"><span class="ico">🎯</span>Missions<i class="badge-nav" id="mbdg" style="display:none">0</i></button>'
+    + '<button id="n5"><span class="ico">📦</span>Stock<i class="badge-nav" id="stbdg" style="display:none">0</i></button>'
+    + '<button id="n6"><span class="ico">📊</span>10 Fam.</button>'
+    + '<button id="n7"><span class="ico">📤</span>Rapport<i class="badge-nav" id="rbdg" style="display:none">0</i></button>'
+    + '</nav>';
+
+  document.getElementById('btnOut').onclick = logout;
+  document.getElementById('btnChgPwRep').onclick = function() { openChangeOwnPasswordModal(user); };
+  document.getElementById('btnNotifRep').onclick = function() { nav('notif'); };
+
+  var app = document.getElementById('app'), view = 'home', cur = null, flt = 'ALL', pdvFlt = 'ALL', q = '', sq = '', sf = 'ALL', repDate = todayISO(), famMonth = 'DEC', crSubTab = 'NEW';
+
+  function terrainKg(cid) { var z = S[cid] || {}, kg = 0; (z.fams || []).forEach(function(x) { kg += (+x.kg || 0); }); return kg; }
+  function got(c) { return c[4] + terrainKg(c[0]); }
+  function rest(c) { return Math.max(0, c[5] - got(c)); }
+  function stat(c) { var z = S[c[0]] || {}; if (z.s && z.s != 'À visiter') return z.s; return c[5] == 0 ? 'Hors plan' : got(c) <= 0 ? 'Non servi' : got(c) >= c[5] ? 'Atteint' : 'En cours'; }
+  function hasOrderToday(cid) { var z = S[cid]; if (z && z.d === todayISO() && (terrainKg(cid) > 0 || z.s === 'Commande prise')) return true; return !!(D.v || []).find(function(x) { return x.cid === cid && x.date === fd(todayISO()); }); }
+  function todayOrderKg(cid) { var z = S[cid]; if (z && z.d === todayISO() && terrainKg(cid) > 0) return terrainKg(cid); var vRec = (D.v || []).find(function(x) { return x.cid === cid && x.date === fd(todayISO()); }); return vRec ? vRec.kg : (z && z.s === 'Commande prise' ? 5.0 : 0); }
+  function getMyMissions() { return loadList(MISSIONS_KEY).filter(function(m) { return isMissionForUser(m, user); }); }
+
+  function updBadges() {
+    var td = todayISO(), n = 0;
+    D.c.forEach(function(c) { var z = S[c[0]]; if (!z) return; if (z.d == td && (terrainKg(c[0]) > 0 || (z.s && z.s != 'À visiter') || z.obs)) n++; });
+    var b = document.getElementById('rbdg'); if (b) { if (n > 0) { b.style.display = 'inline-block'; b.textContent = n; } else { b.style.display = 'none'; } }
+    var openM = getMyMissions().filter(function(m) { var pr = (m.progressByUser || {})[user.id]; return !pr || Number(pr.pct) < 100; }).length;
+    var mb = document.getElementById('mbdg'); if (mb) { if (openM > 0) { mb.style.display = 'inline-block'; mb.textContent = openM; } else { mb.style.display = 'none'; } }
+    var stAl = getStockAlertsForUser(user).length;
+    var sb = document.getElementById('stbdg'); if (sb) { if (stAl > 0) { sb.style.display = 'inline-block'; sb.textContent = stAl; } else { sb.style.display = 'none'; } }
+    var crDue = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; }).filter(function(cr) { var al = getCreditAlertStatus(cr); return al && al.type !== 'UPCOMING'; }).length;
+    var cb = document.getElementById('crbdg'); if (cb) { if (crDue > 0) { cb.style.display = 'inline-block'; cb.textContent = crDue; } else { cb.style.display = 'none'; } }
+    var uNtf = getUserNotifications(user.id).filter(function(x) { return !(x.readBy || {})[user.id]; }).length;
+    var nb = document.getElementById('ntfCntRep'), nbtn = document.getElementById('btnNotifRep');
+    if (nb) nb.textContent = uNtf;
+    if (nbtn) { if (uNtf > 0) nbtn.classList.add('has-unread'); else nbtn.classList.remove('has-unread'); }
+  }
+
+  function tot() { var o = 0, r = 0, tr = 0; D.c.forEach(function(c) { o += c[5]; r += got(c); tr += terrainKg(c[0]); }); return [o, r, tr]; }
+  function dayStats(dt) {
+    var vis = 0, cmd = 0, kg = 0, rows = [];
+    D.c.forEach(function(c) {
+      var z = S[c[0]]; if (!z) return; var w = terrainKg(c[0]);
+      var isMatch = (z.d == dt) || (!z.d && dt == todayISO() && (w > 0 || (z.s && z.s != 'À visiter') || z.obs));
+      if (!isMatch || !(w > 0 || (z.s && z.s != 'À visiter') || z.obs)) return;
+      vis++; if (w > 0 || z.s == 'Commande prise') cmd++; kg += w; rows.push({ c: c, z: z, w: w });
+    });
+    return { vis: vis, cmd: cmd, kg: kg, rows: rows };
+  }
+  function kpiSummary() {
+    var t = tot(), q = D.q, extraAct = 0;
+    Object.keys(S).forEach(function(cid) { if (terrainKg(cid) > 0) { var cli = D.c.find(function(x) { return x[0] == cid; }); if (cli && cli[4] <= 0) extraAct++; } });
+    return { objKg: t[0], realKg: t[1], pctKg: pctR(t[1], t[0]), objAct: q.objAct, realAct: q.act + extraAct, pctAct: pctR(q.act + extraAct, q.objAct), objSku: q.objSku, realSku: q.sku, pctSku: pctR(q.sku, q.objSku), objDrop: Math.round(q.objDrop), realDrop: Math.round(q.drop), pctDrop: pctR(q.drop, q.objDrop), tauxScan: pctR(q.act + extraAct, D.c.length) };
+  }
+
+  function nav(v) {
+    view = v; cur = null;
+    ['n1','n2','n3','n4','n5','n6','n7'].forEach(function(id, i) { var el = document.getElementById(id); if (el) el.className = ['home','list','cred','mis','stock','fam','rep'][i] == v ? 'on' : ''; });
+    render(); window.scrollTo(0, 0);
+  }
+  document.getElementById('n1').onclick = function() { nav('home'); };
+  document.getElementById('n2').onclick = function() { nav('list'); };
+  document.getElementById('n3').onclick = function() { nav('cred'); };
+  document.getElementById('n4').onclick = function() { nav('mis'); };
+  document.getElementById('n5').onclick = function() { nav('stock'); };
+  document.getElementById('n6').onclick = function() { nav('fam'); };
+  document.getElementById('n7').onclick = function() { nav('rep'); };
+
+  function render() {
+    if (cur) return detail();
+    if (view == 'home') home();
+    else if (view == 'cred') credv();
+    else if (view == 'mis') misv();
+    else if (view == 'stock') stockv();
+    else if (view == 'fam') famv();
+    else if (view == 'rep') repv();
+    else if (view == 'notif') notifv();
+    else list();
+  }
+  function byRest() { return D.c.slice().sort(function(a, b) { return rest(b) - rest(a) || b[5] - a[5]; }); }
+  function foot() { return '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois » · ' + esc(D.depot) + '</div>'; }
+  function chips(lst, curVal, attr) { var h = '<div class="chips">'; lst.forEach(function(f) { h += '<button class="chip' + (curVal == f[0] ? ' on' : '') + '" data-' + attr + '="' + esc(f[0]) + '">' + esc(f[1]) + '</button>'; }); return h + '</div>'; }
+  function item(c) {
+    var w = terrainKg(c[0]), st = stat(c), pctC = c[5] > 0 ? pctR(got(c), c[5]) : 0;
+    var badge = w > 0 ? '<span class="tag d-ok">+' + fm1(w) + ' kg</span> ' : '';
+    var pdvTag = c[8] ? '<span class="pdv-badge">' + esc(c[8]) + '</span>' : '';
+    var eligIds = getCreditEligibleMap()[user.id] || [];
+    var crTag = eligIds.indexOf(c[0]) >= 0 ? '<span class="tag" style="background:#F3E8FF;color:#6B21A8">💳 Crédit Autorisé</span> ' : '';
+    return '<div class="card" data-c="' + esc(c[0]) + '" style="cursor:pointer"><div class="row"><span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span><div class="grow"><div class="nm">' + esc(c[1]) + '</div><div class="sub" style="margin-top:2px">' + pdvTag + crTag + badge + esc(c[2]) + ' · ' + esc(st) + ' (' + pctC + ' %)</div></div><div class="obj">' + fm1(rest(c)) + '<div class="sub" style="font-weight:400">kg à faire</div></div></div></div>';
+  }
+  function bind() { var e = app.querySelectorAll('[data-c]'); for (var i = 0; i < e.length; i++) e[i].onclick = function() { cur = this.getAttribute('data-c'); render(); window.scrollTo(0, 0); }; }
+  function notifv() { app.innerHTML = renderNotificationsPanel(user) + foot(); bindNotificationsEvents(app, user, function() { updBadges(); notifv(); }, function(tab) { nav(tab || 'home'); }); }
+
+  function home() {
+    var ks = kpiSummary(), ds = dayStats(todayISO()), prime = computeUserPrime(user);
+    var openMis = getMyMissions().filter(function(m) { var pr = (m.progressByUser || {})[user.id]; return !pr || Number(pr.pct) < 100; }).length;
+    var stAlerts = getStockAlertsForUser(user);
+    var dueAlerts = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; }).filter(function(cr) { var al = getCreditAlertStatus(cr); return al && al.type !== 'UPCOMING'; });
+
+    var h = '<div class="prime-banner"><div class="row"><div class="grow"><div style="font:800 11.5px sans-serif;letter-spacing:.6px;color:#FDE047;text-transform:uppercase">🏆 Ma Prime Performance & Assiduité</div>'
+      + '<div class="sub" style="color:#E0E7FF;margin-top:2px">Barème Direction : <b>' + fm(prime.maxPrime) + ' DT</b> pour 100 % · Suivi en direct par vos supérieurs</div></div>'
+      + '<div style="text-align:right"><b style="font:900 20px inherit;color:#FDE047">' + fm1(prime.amount) + ' DT</b><div class="sub" style="color:#C7D2FE">Score : <b>' + prime.score + ' %</b></div></div></div>'
+      + '<div class="prime-grid"><div class="prime-cell"><b>' + prime.responsePct + ' %</b><span>Taux Réponse (' + prime.weights.resp + '%)</span></div><div class="prime-cell"><b>' + prime.missionPct + ' %</b><span>Clôture Missions (' + prime.weights.mis + '%)</span></div><div class="prime-cell"><b>' + prime.speedPct + ' %</b><span>Rapidité (' + prime.weights.spd + '%)</span></div></div></div>';
+
+    if (dueAlerts.length > 0) {
+      h += '<div class="card" style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border-left:5px solid #DC2626;cursor:pointer" id="goCredAlert"><div class="row"><div class="grow"><div class="nm" style="color:#991B1B">💳 ' + dueAlerts.length + ' Alerte(s) Échéance Recouvrement (J-1 / Échue)</div><div class="sub" style="color:#7F1D1D">Enregistrez le règlement avec pièce justificative</div></div><span class="tag d-rup">Régler →</span></div></div>';
+    }
+    if (stAlerts.length > 0) {
+      h += '<div class="card" style="background:linear-gradient(135deg,#FEF2F2,#FFF1F2);border-left:5px solid #DC2626;cursor:pointer" id="goStockAlert"><div class="row"><div class="grow"><div class="nm" style="color:#991B1B">🚨 ' + stAlerts.length + ' Alerte(s) Stock · ' + esc(D.depot) + '</div><div class="sub" style="color:#7F1D1D">' + stAlerts.map(function(a) { return a.label + ' (' + fm1(a.ctn) + ' ctn)'; }).join(' · ') + '</div></div><span class="tag d-rup">Voir →</span></div></div>';
+    }
+    if (openMis > 0) {
+      h += '<div class="card" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-left:5px solid #D97706;cursor:pointer" id="goMisBanner"><div class="row"><div class="grow"><div class="nm" style="color:#78350F">🎯 ' + openMis + ' Mission(s) en cours de vos Responsables</div><div class="sub" style="color:#92400E">Mettez à jour l\'étape exacte atteinte pour valider votre prime</div></div><span class="tag d-lim">Mettre à jour →</span></div></div>';
+    }
+
+    h += '<div class="kpi-diag"><div class="dhead"><span class="dttl">📊 KPI Quantitatifs & Qualitatifs (10 Familles)</span><button class="chip" id="goFam" style="padding:3px 9px;font-size:11px;background:#FFD166;color:#0A2E5C;border:0;min-height:26px">Multi-Mois →</button></div>'
+      + '<div class="kpi-row-item"><div class="kpi-row-top"><b>1. Tonnage Réalisé (kg)</b><span class="val">' + fm1(ks.realKg) + ' / ' + fm1(ks.objKg) + ' kg (' + ks.pctKg + ' %)</span></div><div class="mini-bar"><i style="width:' + Math.min(100, ks.pctKg) + '%"></i></div></div>'
+      + '<div class="kpi-row-item"><div class="kpi-row-top"><b>2. Active Store (Clients Actifs)</b><span class="val">' + ks.realAct + ' / ' + ks.objAct + ' PDV (' + ks.pctAct + ' %) · Scan ' + ks.tauxScan + ' %</span></div><div class="mini-bar"><i style="width:' + Math.min(100, ks.pctAct) + '%"></i></div></div>'
+      + '<div class="kpi-row-item"><div class="kpi-row-top"><b>3. Nb Familles / Commande</b><span class="val">' + fm2(ks.realSku) + ' / ' + fm2(ks.objSku) + ' (' + ks.pctSku + ' %)</span></div><div class="mini-bar"><i style="width:' + Math.min(100, ks.pctSku) + '%"></i></div></div>'
+      + '<div class="kpi-row-item"><div class="kpi-row-top"><b>4. Drop Size Moyen (DT)</b><span class="val">' + fm(ks.realDrop) + ' / ' + fm(ks.objDrop) + ' DT (' + ks.pctDrop + ' %)</span></div><div class="mini-bar"><i style="width:' + Math.min(100, ks.pctDrop) + '%"></i></div></div></div>';
+
+    h += '<div class="day-banner"><div class="top"><span class="ttl">📅 Saisies Terrain du ' + fd(todayISO()) + '</span><button class="chip" id="goRep" style="padding:4px 10px;font-size:11px;background:#FFD166;color:#0A2E5C;border:0;min-height:28px">Envoyer Rapport →</button></div>'
+      + '<div class="day-grid"><div class="day-cell"><b>' + ds.vis + '</b><span>Visites</span></div><div class="day-cell"><b>' + ds.cmd + '</b><span>Commandes</span></div><div class="day-cell"><b>+' + fm1(ds.kg) + ' kg</b><span>Vendu</span></div></div></div>';
+
+    h += '<h2>Priorités : plus gros reste à faire (kg)</h2>';
+    byRest().slice(0, 8).forEach(function(c) { h += item(c); });
+    h += '<button class="main wa-btn" id="cp">📤 Transmettre mon rapport aux Responsables (N1 à N4)</button>' + foot();
+    app.innerHTML = h; bind();
+    if (document.getElementById('goCredAlert')) document.getElementById('goCredAlert').onclick = function() { nav('cred'); };
+    if (document.getElementById('goStockAlert')) document.getElementById('goStockAlert').onclick = function() { nav('stock'); };
+    if (document.getElementById('goMisBanner')) document.getElementById('goMisBanner').onclick = function() { nav('mis'); };
+    document.getElementById('goFam').onclick = function() { nav('fam'); };
+    document.getElementById('goRep').onclick = function() { nav('rep'); };
+    document.getElementById('cp').onclick = function() { nav('rep'); };
+  }
+
+  function list() {
+    var pdvChips = [['ALL', 'Tous PDV']].concat(EXCELLO.pdvTypes.map(function(p) { return [p, p]; }));
+    app.innerHTML = '<input type="search" id="qs" placeholder="Rechercher un client, code ou ville..." value="' + esc(q) + '">'
+      + chips([['ALL','Tous'],['CRED5','💳 5 Clients Crédit'],['TODAY','Saisis ce jour'],['A','Priorité A'],['B','Priorité B'],['C','Priorité C'],['TODO','Non servis']], flt, 'f')
+      + chips(pdvChips, pdvFlt, 'pdv') + '<div id="lst"></div>' + foot();
+    document.getElementById('qs').oninput = function() { q = this.value; fill(); };
+    var ch = app.querySelectorAll('[data-f]'); for (var i = 0; i < ch.length; i++) ch[i].onclick = function() { flt = this.getAttribute('data-f'); list(); };
+    var pch = app.querySelectorAll('[data-pdv]'); for (var j = 0; j < pch.length; j++) pch[j].onclick = function() { pdvFlt = this.getAttribute('data-pdv'); list(); };
+    fill();
+  }
+  function fill() {
+    var t = q.toLowerCase(), h = '', n = 0, td = todayISO(), eligIds = getCreditEligibleMap()[user.id] || [];
+    byRest().forEach(function(c) {
+      var z = S[c[0]] || {};
+      if (flt == 'CRED5' && eligIds.indexOf(c[0]) < 0) return;
+      if (flt == 'TODAY' && !(z.d == td && (terrainKg(c[0]) > 0 || (z.s && z.s != 'À visiter') || z.obs))) return;
+      if (flt == 'A' || flt == 'B' || flt == 'C') { if (c[6] != flt) return; }
+      if (flt == 'TODO' && !(c[5] > 0 && got(c) <= 0)) return;
+      if (pdvFlt != 'ALL' && c[8] != pdvFlt) return;
+      if (t && (c[1] + ' ' + c[0] + ' ' + (c[2] || '') + ' ' + (c[8] || '')).toLowerCase().indexOf(t) < 0) return;
+      if (n < 200) h += item(c); n++;
+    });
+    document.getElementById('lst').innerHTML = (h || '<div class="empty">Aucun client dans cette sélection</div>');
+    bind();
+  }
+
+  function detail() {
+    var c = D.c.find(function(x) { return x[0] == cur; }), s = S[cur] || {};
+    app.innerHTML = '<button class="back" id="bk">← Retour</button><div class="card"><div class="nm">' + esc(c[1]) + '</div><div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · ' + esc(c[8] || '') + '</div></div>'
+      + '<div class="kpis"><div class="kpi"><b>' + fm1(c[5]) + '</b><span>Objectif Déc. (kg)</span></div><div class="kpi"><b>' + fm1(got(c)) + '</b><span>Réalisé (kg)</span></div></div>'
+      + '<div class="card"><label>Statut</label><select id="st">' + ['À visiter','Commande prise','Visité','Reporté'].map(function(o){ return '<option' + ((s.s||'À visiter')==o?' selected':'') + '>' + o + '</option>'; }).join('') + '</select>'
+      + '<label>Note</label><input type="text" id="obs" value="' + esc(s.obs||'') + '"><button class="main" id="svD">Enregistrer</button></div>' + foot();
+    document.getElementById('bk').onclick = function() { cur = null; render(); };
+    document.getElementById('svD').onclick = function() { S[cur] = S[cur] || {}; S[cur].s = document.getElementById('st').value; S[cur].d = todayISO(); S[cur].obs = document.getElementById('obs').value; save(); detail(); };
+  }
+
+  function credv() {
+    var eligIds = getCreditEligibleMap()[user.id] || [];
+    var eligClients = D.c.filter(function(c) { return eligIds.indexOf(c[0]) >= 0; });
+    var myCredits = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; });
+    var h = '<h2>💳 Dérogations Crédit (5 Clients Autorisés)</h2><div class="card"><label>Client autorisé</label><select id="crClient">'
+      + eligClients.map(function(c){ return '<option value="' + esc(c[0]) + '">' + esc(c[0]) + ' · ' + esc(c[1]) + '</option>'; }).join('') + '</select>'
+      + '<div class="btn-grid"><div><label>Montant (DT)</label><input type="number" id="crAmount" value="650"></div><div><label>Mode</label><select id="crMode"><option value="Chèque">Chèque</option><option value="Traite">Traite</option><option value="Virement bancaire">Virement</option><option value="Espèces">Espèces</option></select></div></div>'
+      + '<div class="btn-grid"><div><label>Date création</label><input type="date" id="crCreateDate" value="' + todayISO() + '"></div><div><label>Date échéance (max 21j)</label><input type="date" id="crDueDate" value="' + addDaysISO(todayISO(), 15) + '"></div></div>'
+      + '<button class="main" id="btnSubmitCredit">📨 Envoyer la demande</button></div>'
+      + myCredits.map(function(cr){ return '<div class="card credit-card"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + '</div><div class="sub">' + fm(cr.amount) + ' DT · ' + esc(cr.payMode) + ' · Éch. ' + fd(cr.dueDateISO) + '</div></div><span class="tag d-lim">' + esc(cr.settled ? 'Soldée' : cr.status) + '</span></div></div>'; }).join('');
+    app.innerHTML = h + foot();
+    document.getElementById('btnSubmitCredit').onclick = function() {
+      var cid = document.getElementById('crClient').value, amt = Number(document.getElementById('crAmount').value || 0), mode = document.getElementById('crMode').value;
+      var cDate = document.getElementById('crCreateDate').value || todayISO(), dDate = document.getElementById('crDueDate').value || addDaysISO(cDate, 15);
+      var cliObj = D.c.find(function(x){ return x[0] === cid; });
+      var listC = loadList(CREDITS_KEY);
+      listC.unshift({ id:'CRD-'+Date.now(), repId:user.id, repName:D.rep, zone:D.zone, clientId:cid, clientName:cliObj?cliObj[1]:cid, amount:amt, payMode:mode, days:diffDaysISO(cDate,dDate), createdDateISO:cDate, dueDateISO:dDate, status:'PENDING', settled:false, approvals:[], createdAt:nowFR() });
+      saveList(CREDITS_KEY, listC);
+      pushNotification(getSupervisorsForRep(user.id), 'CREDIT', '💳 Nouvelle dérogation (' + fm(amt) + ' DT)', D.rep + ' · ' + (cliObj?cliObj[1]:cid), '', 'CREDIT');
+      showToast('📨 Demande envoyée !'); credv();
+    };
+  }
+
+  function misv() {
+    var ms = getMyMissions();
+    var h = '<h2>🎯 Mes Missions (' + ms.length + ')</h2>' + (ms.length ? ms.map(function(m){
+      var myPr = (m.progressByUser||{})[user.id] || { pct:0, stage:'Reçue', note:'' };
+      return '<div class="card mission-card"><div class="nm">' + esc(m.title) + '</div><div class="sub">Par ' + esc(m.fromName) + ' · ' + myPr.pct + '%</div><div class="bar" style="margin:6px 0"><i style="width:' + myPr.pct + '%"></i></div>'
+        + '<select id="mpct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p){ return '<option value="' + p + '"' + (myPr.pct==p?' selected':'') + '>' + p + '%</option>'; }).join('') + '</select>'
+        + '<button class="main" data-msave="' + esc(m.id) + '">Mettre à jour</button></div>';
+    }).join('') : '<div class="empty">Aucune mission.</div>');
+    app.innerHTML = h + foot();
+    var msaves = app.querySelectorAll('[data-msave]');
+    for (var i = 0; i < msaves.length; i++) msaves[i].onclick = function() {
+      var mid = this.getAttribute('data-msave'), pct = Number(document.getElementById('mpct_'+mid).value);
+      var all = loadList(MISSIONS_KEY), mObj = all.find(function(x){ return x.id === mid; });
+      if (mObj) { mObj.progressByUser = mObj.progressByUser || {}; mObj.progressByUser[user.id] = { pct:pct, stage:pct==100?'Clôturée':pct+'%', updatedAt:nowFR() }; saveList(MISSIONS_KEY, all); updBadges(); showToast('Avancement mis à jour'); misv(); }
+    };
+  }
+
+  function stockv() {
+    var eff = getEffectiveStockForRep(user.id);
+    app.innerHTML = '<h2>Stock Dépôt · ' + esc(D.depot) + '</h2>' + eff.map(function(a){ return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(a.label) + '</div><div class="sub">' + fm1(a.ctn) + ' cartons</div></div><span class="tag ' + (a.ctn>=20?'d-ok':(a.ctn>0?'d-lim':'d-rup')) + '">' + esc(a.status) + '</span></div></div>'; }).join('') + foot();
+  }
+
+  function famv() {
+    app.innerHTML = '<h2>Suivi Multi-Mois · 10 Familles</h2>' + EXCELLO.families.map(function(f){ var val = D.q.kg[f.code]||0, obj = D.q.okg[f.code]||1, pct = pctR(val,obj); return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(f.label) + '</div><div class="sub">' + fm1(val) + ' / ' + fm1(obj) + ' kg</div></div><span class="tag d-ok">' + pct + '%</span></div><div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100,pct) + '%"></i></div></div>'; }).join('') + foot();
+  }
+
+  function repv() {
+    var ds = dayStats(repDate), ks = kpiSummary();
+    var txt = 'RAPPORT ' + D.rep + ' (' + fd(repDate) + ')\nVisites: ' + ds.vis + ' | Cmd: ' + ds.cmd + ' | +' + fm1(ds.kg) + ' kg';
+    app.innerHTML = '<h2>Transmission Rapport</h2><div class="card"><div class="report-box">' + esc(txt) + '</div><button class="main" id="bSendSite">🚀 Envoyer sur EXCELLO PRO</button></div>' + foot();
+    document.getElementById('bSendSite').onclick = function() {
+      var listR = loadList(REPORTS_KEY);
+      listR.unshift({ id:'REP-'+Date.now(), repId:user.id, repName:D.rep, zone:D.zone, depot:D.depot, dateFR:fd(repDate), sentAt:nowFR(), visites:ds.vis, commandes:ds.cmd, kgJour:ds.kg, text:txt, readBy:{}, directives:[] });
+      saveList(REPORTS_KEY, listR);
+      pushNotification(getSupervisorsForRep(user.id), 'RAPPORT', '📊 Nouveau rapport · ' + D.rep, ds.vis + ' visites, +' + fm1(ds.kg) + ' kg', '', 'REPORTS');
+      showToast('🚀 Rapport transmis !');
+    };
+  }
+
+  updBadges();
+  render();
+}
+
+    // === 3. ESPACE BACK-OFFICE (IDENTIQUE À LA VERSION COMPLÈTE + PRIMES PARAMÉTRABLES) ===
+function launchBackOffice(user) {
+  var root = document.getElementById('root');
+  var boTab = (user.role === 'IT') ? 'IT' : ((user.role === 'GES') ? 'GES' : 'EXEC');
+  var fPeriod = 'DEC', fZone = (user.role === 'CDZ') ? user.zone : 'ALL', fDepot = 'ALL', fRep = 'ALL', fFam = 'ALL', fPdv = 'ALL', fSeg = 'ALL', fPerf = 'ALL', selRepId = null;
+
+  function aggregateFiltered() {
+    var reps = Object.values(EXCELLO.reps).filter(function(r) {
+      if (user.role === 'CDZ' && r.zone !== user.zone) return false;
+      if (fZone !== 'ALL' && r.zone !== fZone) return false;
+      if (fDepot !== 'ALL' && r.depot !== fDepot) return false;
+      if (fRep !== 'ALL' && r.rep_id !== fRep) return false;
+      return true;
+    });
+
+    var totObjKg = 0, totRealKg = 0, totPrevKg = 0, totCA = 0, totClients = 0, totAct = 0, skuSum = 0, dropSum = 0;
+    var pdvStats = {}, famStats = {};
+    EXCELLO.pdvTypes.forEach(function(p) { pdvStats[p] = { count: 0, active: 0, objKg: 0, realKg: 0 }; });
+    EXCELLO.families.forEach(function(f) { famStats[f.code] = { label: f.label, objKg: 0, realKg: 0, novKg: 0, octKg: 0 }; });
+
+    var repRows = [];
+    reps.forEach(function(r) {
+      var localS = {};
+      try { localS = JSON.parse(localStorage.getItem('excello_rep_v8_' + r.rep_id) || '{}'); } catch(e) {}
+      var objKg = 0, realKg = 0, prevKg = 0, cliCount = 0, actCount = 0;
+
+      EXCELLO.families.forEach(function(f) {
+        if (fFam !== 'ALL' && f.code !== fFam) return;
+        var oVal = (r.q.okg[f.code] || 0) * (fPeriod === 'T4' ? 3 : 1);
+        var dVal = (r.q.kg[f.code] || 0);
+        Object.keys(localS).forEach(function(cid) {
+          ((localS[cid] || {}).fams || []).forEach(function(x) { if (x.code === f.code) dVal += (+x.kg || 0); });
+        });
+        var nVal = (r.q.novKg && r.q.novKg[f.code]) || 0;
+        var ocVal = (r.q.octKg && r.q.octKg[f.code]) || 0;
+        var rVal = fPeriod === 'DEC' ? dVal : (fPeriod === 'NOV' ? nVal : (fPeriod === 'OCT' ? ocVal : (dVal + nVal + ocVal)));
+        famStats[f.code].objKg += oVal;
+        famStats[f.code].realKg += rVal;
+        famStats[f.code].novKg += nVal;
+        famStats[f.code].octKg += ocVal;
+      });
+
+      r.c.forEach(function(c) {
+        if (fPdv !== 'ALL' && c[8] !== fPdv) return;
+        if (fSeg !== 'ALL' && c[6] !== fSeg) return;
+        var z = localS[c[0]] || {};
+        var tKg = 0;
+        (z.fams || []).forEach(function(x) { if (fFam === 'ALL' || x.code === fFam) tKg += (+x.kg || 0); });
+        var famRatio = (fFam === 'ALL') ? 1 : 0.12;
+        var cObj = c[5] * famRatio * (fPeriod === 'T4' ? 3 : 1);
+        var cDec = (c[4] * famRatio) + tKg;
+        var cNov = (c[10] || 0) * famRatio;
+        var cOct = (c[11] || 0) * famRatio;
+        var cReal = fPeriod === 'DEC' ? cDec : (fPeriod === 'NOV' ? cNov : (fPeriod === 'OCT' ? cOct : (cDec + cNov + cOct)));
+
+        cliCount++;
+        if (cReal > 0) actCount++;
+        objKg += cObj; realKg += cReal; prevKg += cNov;
+
+        var pt = c[8] || 'Alimentation Générale';
+        if (!pdvStats[pt]) pdvStats[pt] = { count: 0, active: 0, objKg: 0, realKg: 0 };
+        pdvStats[pt].count++;
+        if (cReal > 0) pdvStats[pt].active++;
+        pdvStats[pt].objKg += cObj;
+        pdvStats[pt].realKg += cReal;
+      });
+
+      var pct = pctR(realKg, objKg);
+      if (fPerf === 'TOP' && pct < 50) return;
+      if (fPerf === 'MID' && (pct < 30 || pct >= 50)) return;
+      if (fPerf === 'LOW' && pct >= 30) return;
+
+      totObjKg += objKg; totRealKg += realKg; totPrevKg += prevKg;
+      totCA += Math.round(realKg * 44); totClients += cliCount; totAct += actCount;
+      skuSum += r.q.sku; dropSum += r.q.drop;
+
+      repRows.push({
+        id: r.rep_id, name: r.rep, zone: r.zone, depot: r.depot, secteur: r.secteur,
+        clients: cliCount, act: actCount, tauxScan: pctR(actCount, cliCount),
+        objKg: objKg, realKg: realKg, prevKg: prevKg, pctKg: pct,
+        ca: Math.round(realKg * 44), sku: r.q.sku, drop: r.q.drop
+      });
+    });
+
+    repRows.sort(function(a, b) { return b.pctKg - a.pctKg; });
+    return {
+      reps: repRows, totObjKg: totObjKg, totRealKg: totRealKg, totPrevKg: totPrevKg,
+      pctKg: pctR(totRealKg, totObjKg), totCA: totCA, totClients: totClients, totAct: totAct,
+      tauxScan: pctR(totAct, totClients), avgSku: repRows.length ? (skuSum / repRows.length) : 0,
+      avgDrop: repRows.length ? (dropSum / repRows.length) : 0, pdvStats: pdvStats, famStats: famStats
+    };
+  }
+
+  function renderBO() {
+    var isAdminIT = user.role === 'IT', isAdminGES = user.role === 'GES', isSupervisor = (user.level >= 1 && user.level <= 4);
+    var allReports = loadList(REPORTS_KEY).filter(function(r) { return user.zone === 'NATIONAL' || r.zone === user.zone; });
+    var unreadReports = allReports.filter(function(r) { return !(r.readBy || {})[user.id]; }).length;
+    var myInboxMissions = loadList(MISSIONS_KEY).filter(function(m) { return isMissionForUser(m, user); });
+    var openInboxCount = myInboxMissions.filter(function(m) { var p = (m.progressByUser || {})[user.id]; return !p || Number(p.pct) < 100; }).length;
+    var stockAlerts = getStockAlertsForUser(user);
+    var visibleCredits = loadList(CREDITS_KEY).filter(function(cr) { return user.zone === 'NATIONAL' || cr.zone === user.zone; });
+    var pendingCredits = visibleCredits.filter(function(cr) { return !cr.settled && cr.status !== 'REJECTED' && (cr.status === 'PENDING' || cr.status === 'PENDING_MCV'); }).length;
+    var uNotifs = getUserNotifications(user.id).filter(function(x) { return !(x.readBy || {})[user.id]; }).length;
+    var pwdReqs = loadList(PWD_REQ_KEY).filter(function(x) { return x.status === 'EN_ATTENTE'; });
+
+    var h = '<header><div class="brand-bar"><div class="gias-brand-mini">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
+      + '<div class="hdr-actions"><span class="slogan-pill" style="font-size:10.5px;padding:3px 9px">★ GDI J’y crois</span>'
+      + '<button class="notif-bell-btn' + (uNotifs > 0 ? ' has-unread' : '') + '" id="btnNotifBO"><span class="bell-ico">🔔</span><span class="notif-pill-cnt">' + uNotifs + '</span></button>'
+      + '<button class="chip" id="btnChgPwBO" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
+      + '<button class="logout-btn" id="btnOutBO">🚪 Quitter</button></div></div>'
+      + '<h1>' + esc(user.name) + '</h1><small>Niveau ' + user.level + ' (' + esc(user.role) + ') · ' + esc(user.focus) + '</small></header><main>';
+
+    // Barre d'onglets identique aux captures
+    h += '<div class="chips bo-desktop-tabs" style="margin-bottom:10px">';
+    if (!isAdminIT) {
+      h += '<button class="chip' + (boTab == 'EXEC' ? ' on' : '') + '" data-bt="EXEC">📊 Cockpit & Filtres</button>';
+      h += '<button class="chip' + (boTab == 'KPI_MOIS' ? ' on' : '') + '" data-bt="KPI_MOIS">📈 Suivi KPI & Mois</button>';
+      if (isSupervisor) {
+        h += '<button class="chip' + (boTab == 'NOTIF' ? ' on' : '') + '" data-bt="NOTIF">🔔 Notifications' + (uNotifs > 0 ? ' (' + uNotifs + ')' : '') + '</button>';
+        h += '<button class="chip' + (boTab == 'REPORTS' ? ' on' : '') + '" data-bt="REPORTS">📥 Rapports' + (unreadReports > 0 ? ' (' + unreadReports + ')' : '') + '</button>';
+        h += '<button class="chip' + (boTab == 'MISSIONS' ? ' on' : '') + '" data-bt="MISSIONS">🎯 Cascade Missions' + (openInboxCount > 0 ? ' (' + openInboxCount + ')' : '') + '</button>';
+        h += '<button class="chip' + (boTab == 'CREDIT' ? ' on' : '') + '" data-bt="CREDIT">💳 Balance & Crédit' + (pendingCredits > 0 ? ' (' + pendingCredits + ')' : '') + '</button>';
+        h += '<button class="chip' + (boTab == 'PRIMES' ? ' on' : '') + '" data-bt="PRIMES">🏆 Primes</button>';
+      }
+      h += '<button class="chip' + (boTab == 'STOCK' ? ' on' : '') + '" data-bt="STOCK">🚨 Alertes Stock' + (stockAlerts.length > 0 ? ' (' + stockAlerts.length + ')' : '') + '</button>';
+      h += '<button class="chip' + (boTab == 'REPS' ? ' on' : '') + '" data-bt="REPS">👥 Portefeuilles</button>';
+    }
+    if (isAdminGES || (user.level >= 1 && user.level <= 3)) h += '<button class="chip' + (boTab == 'GES' ? ' on' : '') + '" data-bt="GES">⚙️ Gestionnaire</button>';
+    if (isAdminIT || user.role === 'DG') h += '<button class="chip' + (boTab == 'IT' ? ' on' : '') + '" data-bt="IT">🔐 Admin IT' + (pwdReqs.length > 0 ? ' (' + pwdReqs.length + ')' : '') + '</button>';
+    h += '</div>';
+
+    // Panneau de Filtres Multi-Critères Combinables + Export CSV
+    if (!isAdminIT && (boTab === 'EXEC' || boTab === 'KPI_MOIS' || boTab === 'REPS')) {
+      var depotsList = [];
+      Object.values(EXCELLO.reps).forEach(function(r) {
+        if ((user.zone === 'NATIONAL' || r.zone === user.zone) && depotsList.indexOf(r.depot) < 0) depotsList.push(r.depot);
+      });
+      var repsFilterList = Object.values(EXCELLO.reps).filter(function(r) {
+        if (user.zone !== 'NATIONAL' && r.zone !== user.zone) return false;
+        if (fZone !== 'ALL' && r.zone !== fZone) return false;
+        if (fDepot !== 'ALL' && r.depot !== fDepot) return false;
+        return true;
+      });
+      h += '<div class="filter-panel"><div class="row" style="margin-bottom:8px"><div class="nm" style="font-size:13px">🔍 Filtres Multi-Critères & Périodes</div>'
+        + '<button class="chip" id="btnResetFilters" style="padding:3px 9px;min-height:26px;font-size:11px">Réinitialiser ↺</button>'
+        + '<button class="chip qbtn" id="btnExportCSV" style="padding:3px 9px;min-height:26px;font-size:11px">📥 Export CSV</button></div>'
+        + '<div class="filter-grid">'
+        + '<div><label>Période</label><select id="flPeriod"><option value="DEC"' + (fPeriod=='DEC'?' selected':'') + '>Décembre 2026 (M)</option><option value="NOV"' + (fPeriod=='NOV'?' selected':'') + '>Novembre 2026 (M-1)</option><option value="OCT"' + (fPeriod=='OCT'?' selected':'') + '>Octobre 2026 (M-2)</option><option value="T4"' + (fPeriod=='T4'?' selected':'') + '>Cumul T4 2026</option></select></div>';
+      if (user.zone === 'NATIONAL') {
+        h += '<div><label>Zone</label><select id="flZone"><option value="ALL"' + (fZone=='ALL'?' selected':'') + '>Toutes (3 Zones)</option><option value="NORD"' + (fZone=='NORD'?' selected':'') + '>Zone NORD</option><option value="SAHEL"' + (fZone=='SAHEL'?' selected':'') + '>Zone SAHEL</option><option value="SUD"' + (fZone=='SUD'?' selected':'') + '>Zone SUD</option></select></div>';
+      }
+      h += '<div><label>Dépôt</label><select id="flDepot"><option value="ALL">Tous dépôts</option>' + depotsList.map(function(dp) { return '<option value="' + esc(dp) + '"' + (fDepot==dp?' selected':'') + '>' + esc(dp) + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Représentant</label><select id="flRep"><option value="ALL">Tous RVD</option>' + repsFilterList.map(function(rp) { return '<option value="' + esc(rp.rep_id) + '"' + (fRep==rp.rep_id?' selected':'') + '>' + esc(rp.rep) + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Famille (10)</label><select id="flFam"><option value="ALL">Toutes (10 familles)</option>' + EXCELLO.families.map(function(fmItem) { return '<option value="' + esc(fmItem.code) + '"' + (fFam==fmItem.code?' selected':'') + '>' + esc(fmItem.label) + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Typologie PDV</label><select id="flPdv"><option value="ALL">Tous PDV</option>' + EXCELLO.pdvTypes.map(function(pt) { return '<option value="' + esc(pt) + '"' + (fPdv==pt?' selected':'') + '>' + esc(pt) + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Segment</label><select id="flSeg"><option value="ALL">Tous (A/B/C)</option><option value="A"' + (fSeg=='A'?' selected':'') + '>Priorité A</option><option value="B"' + (fSeg=='B'?' selected':'') + '>Priorité B</option><option value="C"' + (fSeg=='C'?' selected':'') + '>Priorité C</option></select></div>'
+        + '<div><label>Performance</label><select id="flPerf"><option value="ALL">Tous niveaux</option><option value="TOP"' + (fPerf=='TOP'?' selected':'') + '>🟢 ≥ 50 % Obj</option><option value="MID"' + (fPerf=='MID'?' selected':'') + '>🟠 30 à 49 %</option><option value="LOW"' + (fPerf=='LOW'?' selected':'') + '>🔴 &lt; 30 %</option></select></div>'
+        + '</div></div>';
+    }
+
+    var agg = aggregateFiltered();
+
+    if (boTab === 'NOTIF') {
+      h += renderNotificationsPanel(user);
+    } else if (boTab === 'EXEC') {
+      h += '<div class="kpis4">'
+        + '<div class="kpi"><b>' + fm(agg.totCA) + ' DT</b><span>CA Estimé (' + esc(fPeriod) + ')</span><span class="pct-pill d-ok">' + agg.reps.length + ' secteurs</span></div>'
+        + '<div class="kpi"><b>' + fm1(agg.totRealKg) + ' kg</b><span>Tonnage / ' + fm1(agg.totObjKg) + ' kg</span><span class="pct-pill ' + (agg.pctKg >= 40 ? 'd-ok' : 'd-lim') + '">' + agg.pctKg + ' % atteint</span></div>'
+        + '<div class="kpi"><b>' + agg.totAct + ' / ' + agg.totClients + '</b><span>Active Store / Portefeuille</span><span class="pct-pill d-ok">Taux Scan : ' + agg.tauxScan + ' %</span></div>'
+        + '<div class="kpi"><b>' + fm2(agg.avgSku) + ' Fam.</b><span>Drop Moyen : ' + fm(agg.avgDrop) + ' DT</span><span class="pct-pill d-ns">Mix 10 Familles</span></div></div>'
+        + '<h2>Classement & Pilotage des Représentants</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Représentant & Secteur</th><th>Zone / Dépôt</th><th>PDV Actifs</th><th>Taux Scan</th><th>Réalisé / Obj (kg)</th><th>% Obj</th><th>CA (DT)</th></tr></thead><tbody>'
+        + agg.reps.map(function(r) {
+          var cl = r.pctKg >= 50 ? 'd-ok' : (r.pctKg >= 30 ? 'd-lim' : 'd-rup');
+          return '<tr><td><b>' + esc(r.name) + '</b><div class="sub">' + esc(r.secteur) + '</div></td><td><span class="tag d-ns">' + esc(r.zone) + '</span><div class="sub">' + esc(r.depot) + '</div></td><td><b>' + r.act + '</b> / ' + r.clients + '</td><td><b>' + r.tauxScan + ' %</b></td><td><b>' + fm1(r.realKg) + '</b> / ' + fm1(r.objKg) + '</td><td><span class="tag ' + cl + '">' + r.pctKg + ' %</span></td><td><b>' + fm(r.ca) + '</b></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    } else if (boTab === 'KPI_MOIS') {
+      var totOct = 0, totNov = 0, totDec = 0, totObjM = 0;
+      EXCELLO.families.forEach(function(f) { var st = agg.famStats[f.code]; totOct += st.octKg; totNov += st.novKg; totDec += st.realKg; totObjM += st.objKg; });
+      h += '<h2>Évolution Mensuelle Consolidée (Octobre → Novembre → Décembre 2026)</h2>'
+        + '<div class="kpis4"><div class="kpi"><b>' + fm1(totOct) + ' kg</b><span>Octobre 2026 (M-2)</span></div><div class="kpi"><b>' + fm1(totNov) + ' kg</b><span>Novembre 2026 (M-1)</span></div><div class="kpi"><b>' + fm1(totDec) + ' kg</b><span>Sélection (' + esc(fPeriod) + ')</span></div><div class="kpi"><b>' + fm1(totOct + totNov + totDec) + ' kg</b><span>Cumul T4</span></div></div>'
+        + '<h2>Comparatif Multi-Mois des 10 Familles (kg)</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Famille</th><th>Octobre</th><th>Novembre</th><th>Sélection</th><th>Objectif</th><th>% Réal.</th></tr></thead><tbody>'
+        + EXCELLO.families.map(function(f) { var st = agg.famStats[f.code], pct = pctR(st.realKg, st.objKg); return '<tr><td><b>' + esc(f.label) + '</b></td><td>' + fm1(st.octKg) + ' kg</td><td>' + fm1(st.novKg) + ' kg</td><td><b>' + fm1(st.realKg) + ' kg</b></td><td>' + fm1(st.objKg) + ' kg</td><td><span class="tag ' + (pct >= 50 ? 'd-ok' : 'd-lim') + '">' + pct + ' %</span></td></tr>'; }).join('') + '</tbody></table></div>';
+    } else if (boTab === 'MISSIONS') {
+      if (user.level >= 2 && user.level <= 4) {
+        h += '<h2>📥 Missions Reçues de mes Supérieurs (' + myInboxMissions.length + ')</h2>';
+        if (myInboxMissions.length === 0) h += '<div class="card"><div class="sub">Aucune mission reçue.</div></div>';
+        myInboxMissions.forEach(function(m) {
+          var myP = (m.progressByUser || {})[user.id] || { pct: 0, stage: 'Reçue', note: '' };
+          h += '<div class="card mission-card' + (myP.pct >= 100 ? ' done' : '') + '"><div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span></div><span class="tag ' + (myP.pct >= 100 ? 'd-ok' : 'd-lim') + '">' + myP.pct + ' %</span></div><div class="nm" style="white-space:normal;margin-top:5px">' + esc(m.title) + '</div><div class="sub">De : <b>' + esc(m.fromName) + '</b></div><div class="btn-grid"><div><label>Avancement</label><select id="bopct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p) { return '<option value="' + p + '"' + (myP.pct==p?' selected':'') + '>' + p + ' %</option>'; }).join('') + '</select></div><div><label>Note</label><input type="text" id="bonote_' + esc(m.id) + '" value="' + esc(myP.note || '') + '"></div></div><button class="main" data-updboms="' + esc(m.id) + '">📡 Mettre à jour mon avancement</button></div>';
+        });
+      }
+      h += '<h2>➕ Assigner une Mission à un Niveau Inférieur</h2><div class="card">'
+        + '<div class="chips"><button type="button" class="chip qbtn" data-tpl="PROSP">✨ Modèle Prospection PDV</button><button type="button" class="chip qbtn" data-tpl="RETARD">✨ Modèle Famille en retard</button><button type="button" class="chip qbtn" data-tpl="INACTIF">✨ Modèle Réactivation Inactifs</button></div>'
+        + '<div class="btn-grid"><div><label>Type de mission</label><select id="mCat"><option value="Prospection Nouveaux PDV">🆕 Prospection Nouveaux PDV</option><option value="Accélération de rythme">⚡ Accélération de rythme</option><option value="Focus Famille en retard">📦 Focus Famille en retard</option><option value="Réactivation client inactif">🔄 Réactivation client inactif</option><option value="Recouvrement & Balance Crédit">💳 Recouvrement & Balance Crédit</option></select></div>'
+        + '<div><label>Famille ciblée (10 familles)</label><select id="mFam"><option value="">— Toutes les familles —</option>' + EXCELLO.families.map(function(f) { return '<option value="' + esc(f.code) + '">' + esc(f.label) + '</option>'; }).join('') + '</select></div></div>'
+        + '<div class="btn-grid"><div><label>Destinataire (Niveaux inférieurs uniquement)</label><select id="mTgt">';
+      if (user.level < 2) h += '<option value="LEVEL:2">Niveau 2 · Directeur Commercial (DC)</option>';
+      if (user.level < 3) h += '<option value="LEVEL:3">Niveau 3 · Manager Circuit Vente Directe (MCV)</option>';
+      if (user.level < 4) h += '<option value="LEVEL:4">Niveau 4 · Tous les Chefs de Zone (3)</option><option value="ALL_REPS:NATIONAL">Niveau 5 · Tous les Représentants (14)</option><option value="ZONE:NORD">Zone NORD (7)</option><option value="ZONE:SAHEL">Zone SAHEL (4)</option><option value="ZONE:SUD">Zone SUD (3)</option>';
+      else h += '<option value="ZONE:' + esc(user.zone) + '">Zone ' + esc(user.zone) + '</option>';
+      EXCELLO.users.filter(function(u) { return u.level > user.level && u.level !== 0 && (user.zone === 'NATIONAL' || u.zone === user.zone); }).forEach(function(u) { h += '<option value="REP:' + esc(u.id) + '">Niv.' + u.level + ' · ' + esc(u.name) + '</option>'; });
+      h += '</select></div><div><label>Priorité</label><select id="mPrio"><option value="Urgente">🔴 Urgente</option><option value="Haute" selected>🟠 Haute</option><option value="Normale">🟢 Normale</option></select></div></div>'
+        + '<label>Titre de la mission</label><input type="text" id="mTitle" placeholder="Objet de la mission...">'
+        + '<label>Consignes détaillées</label><textarea id="mDesc" rows="2" placeholder="Objectifs chiffrés et attentes..."></textarea>'
+        + '<button class="main" id="btnSendMission">📤 Envoyer la mission</button></div>';
+
+      var subMissions = loadList(MISSIONS_KEY).filter(function(m) { return isMissionInUserSubPerimeter(m, user); });
+      h += '<h2>📊 Récapitulatif Hiérarchique des Missions (' + subMissions.length + ')</h2>';
+      subMissions.forEach(function(m) {
+        var recips = getExpectedRecipientsForMission(m);
+        var avgPct = recips.length ? Math.round(recips.reduce(function(a, u) { var p = (m.progressByUser || {})[u.id]; return a + (p ? Number(p.pct || 0) : 0); }, 0) / recips.length) : 0;
+        h += '<div class="card mission-card"><div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span> <b>' + esc(m.title) + '</b><div class="sub">Émis par ' + esc(m.fromName) + '</div></div><span class="tag ' + (avgPct >= 100 ? 'd-ok' : 'd-lim') + '">' + avgPct + ' %</span></div>'
+          + '<div class="tbl-wrap" style="margin-top:8px"><table class="bo-tbl"><thead><tr><th>Destinataire</th><th>Étape</th><th>%</th><th>PDV / kg</th><th>Date</th></tr></thead><tbody>'
+          + recips.map(function(u) { var p = (m.progressByUser || {})[u.id] || { pct: 0, stage: 'Non démarrée', pdvCount: 0, kgDone: 0, updatedAt: '—' }; return '<tr><td><b>' + esc(u.name) + '</b></td><td>' + esc(p.stage) + '</td><td><span class="tag ' + (p.pct >= 100 ? 'd-ok' : (p.pct > 0 ? 'd-lim' : 'd-ns')) + '">' + p.pct + ' %</span></td><td>' + (p.pdvCount || 0) + ' / ' + fm1(p.kgDone || 0) + ' kg</td><td>' + esc(p.updatedAt || '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      });
+    } else if (boTab === 'REPS') {
+      h += '<h2>Portefeuille Détaillé d’un Représentant</h2><div class="card"><label>Sélectionner un représentant</label><select id="selRep">';
+      agg.reps.forEach(function(r) { if (!selRepId) selRepId = r.id; h += '<option value="' + esc(r.id) + '"' + (selRepId === r.id ? ' selected' : '') + '>' + esc(r.name) + ' (' + esc(r.depot) + ')</option>'; });
+      h += '</select></div>';
+      var repD = EXCELLO.reps[selRepId];
+      if (repD) {
+        h += '<div class="card"><div class="nm">Clients de ' + esc(repD.rep) + ' (' + repD.c.length + ' PDV)</div><div class="sub" style="margin-bottom:8px">Secteur : ' + esc(repD.secteur) + ' · Dépôt : ' + esc(repD.depot) + '</div>'
+          + '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Code</th><th>Client</th><th>Typologie PDV</th><th>Segment</th><th>Oct (kg)</th><th>Nov (kg)</th><th>Déc (kg)</th><th>Obj (kg)</th></tr></thead><tbody>'
+          + repD.c.map(function(c) { return '<tr><td>' + esc(c[0]) + '</td><td><b>' + esc(c[1]) + '</b></td><td><span class="pdv-badge">' + esc(c[8]) + '</span></td><td>' + esc(c[6]) + '</td><td>' + fm1(c[10] || 0) + '</td><td>' + fm1(c[11] || 0) + '</td><td><b>' + fm1(c[4]) + '</b></td><td>' + fm1(c[5]) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      }
+    } else if (boTab === 'CREDIT') {
+      h += '<h2>📥 Dérogations Crédit & Balance (' + visibleCredits.length + ')</h2>';
+      visibleCredits.forEach(function(cr) {
+        var isPend = !cr.settled && cr.status !== 'REJECTED' && (cr.status === 'PENDING' || cr.status === 'PENDING_MCV');
+        var canApp = canRoleApproveAmount(user.role, Number(cr.amount));
+        h += '<div class="card credit-card' + (cr.settled ? ' settled' : '') + '"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + ' · ' + esc(cr.repName) + '</div><div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch : <b>' + fd(cr.dueDateISO) + '</b></div></div><span class="tag ' + (cr.settled ? 'd-ok' : (isPend ? 'd-lim' : 'd-ns')) + '">' + esc(cr.settled ? 'Soldée' : cr.status) + '</span></div>'
+          + (isPend ? '<div class="action-dock-bar"><button class="main danger-btn" data-crrej="' + esc(cr.id) + '">❌ Refuser</button><button class="main wa-btn" data-crapp="' + esc(cr.id) + '">' + (canApp ? '✅ Accepter & Valider' : '👍 Pré-valider') + '</button></div>' : '') + '</div>';
+      });
+    } else if (boTab === 'PRIMES') {
+      var curBudget = loadPrimeBudget(), cw = loadPrimeWeights();
+      var listP = EXCELLO.users.filter(function(u) { return user.role === 'CDZ' ? (u.role === 'REP' && u.zone === user.zone) : ((u.role === 'CDZ' || u.role === 'REP') && (user.zone === 'NATIONAL' || u.zone === user.zone)); }).map(computeUserPrime).sort(function(a, b) { return b.score - a.score; });
+      h += '<h2>🏆 Primes Niveau 4 & 5 · Paramétrage des Taux & Plafond</h2>';
+      if (user.level <= 3) {
+        h += '<div class="card" style="border-left:5px solid var(--gold)"><div class="btn-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><label>Plafond (DT)</label><input type="number" id="inpPrimeMax" value="' + curBudget + '"></div><div><label>Taux Réponse (%)</label><input type="number" id="inpWResp" value="' + cw.resp + '"></div><div><label>Clôture Missions (%)</label><input type="number" id="inpWMis" value="' + cw.mis + '"></div><div><label>Rapidité (%)</label><input type="number" id="inpWSpd" value="' + cw.spd + '"></div></div><button class="main" id="btnSavePrimeCfg" style="margin-top:10px">💾 Appliquer le nouveau barème</button></div>';
+      }
+      h += '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Collaborateur</th><th>Niveau / Zone</th><th>Réponse (' + cw.resp + '%)</th><th>Missions (' + cw.mis + '%)</th><th>Rapidité (' + cw.spd + '%)</th><th>Score</th><th>Prime</th></tr></thead><tbody>'
+        + listP.map(function(p) { return '<tr><td><b>' + esc(p.user.name) + '</b></td><td>Niv.' + p.user.level + ' · ' + esc(p.user.zone) + '</td><td>' + p.responsePct + '%</td><td>' + p.missionPct + '%</td><td>' + p.speedPct + '%</td><td><span class="tag d-ok">' + p.score + '%</span></td><td><b style="color:#15803D">' + fm1(p.amount) + ' DT</b> / ' + fm(p.maxPrime) + ' DT</td></tr>'; }).join('') + '</tbody></table></div>';
+    } else if (boTab === 'REPORTS') {
+      h += '<h2>📥 Rapports Terrain Reçus (' + allReports.length + ')</h2>';
+      if (allReports.length === 0) h += '<div class="empty">Aucun rapport reçu.</div>';
+      allReports.forEach(function(r) {
+        var isRead = !!(r.readBy || {})[user.id];
+        h += '<div class="card rep-msg-card"><div class="row"><div class="grow"><div class="nm">' + esc(r.repName) + ' <span class="tag d-ns">' + esc(r.zone) + '</span></div><div class="sub">Journée du <b>' + esc(r.dateFR) + '</b> · ' + fm1(r.kgJour) + ' kg</div></div><span class="tag ' + (isRead ? 'd-ok' : 'd-rup') + '">' + (isRead ? '✓ Validé' : '🆕 Non lu') + '</span></div><div class="report-box" style="margin-top:6px">' + esc(r.text) + '</div>'
+          + (r.directives || []).map(function(d) { return '<div class="directive-box"><b>💬 ' + esc(d.from) + ' :</b> ' + esc(d.text) + '</div>'; }).join('')
+          + '<div class="row" style="margin-top:8px"><input type="text" id="dir_' + esc(r.id) + '" placeholder="Ajouter une directive..." style="flex:1"><button class="main" data-valrep="' + esc(r.id) + '" style="width:auto;margin:0;padding:10px 14px">✅ Valider & Répondre</button></div></div>';
+      });
+    } else if (boTab === 'STOCK') {
+      h += '<h2>🚨 Alertes Stock Dépôts (' + stockAlerts.length + ')</h2>';
+      stockAlerts.forEach(function(al) { h += '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(al.depot) + ' · ' + esc(al.label) + '</div><div class="sub">' + fm1(al.ctn) + ' cartons</div></div><button class="main wa-btn" style="width:auto;margin:0" data-restock="' + esc(al.depot) + '::' + esc(al.code) + '">+30 ctn</button></div></div>'; });
+    } else if (boTab === 'GES') {
+      h += '<h2>⚙️ Gestionnaire · Ajout PDV</h2><div class="card"><div class="btn-grid"><div><label>Représentant</label><select id="gRep">' + Object.values(EXCELLO.reps).map(function(r) { return '<option value="' + esc(r.rep_id) + '">' + esc(r.rep) + '</option>'; }).join('') + '</select></div><div><label>Nom du Client</label><input type="text" id="gName" placeholder="Ex: SUPERETTE"></div></div><button class="main" id="btnAddCli">✅ Ajouter</button></div>';
+    } else if (boTab === 'IT') {
+      var st = loadAuthStore();
+      h += '<h2>🔐 Annuaire Comptes IT</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>ID</th><th>Nom</th><th>MDP</th><th>Action</th></tr></thead><tbody>'
+        + EXCELLO.users.map(function(u) { return '<tr><td><b>' + esc(u.id) + '</b></td><td>' + esc(u.name) + '</td><td><code>' + esc((st[u.id] || {}).pass || '12345') + '</code></td><td><button class="chip" data-reset="' + esc(u.id) + '">Reset 12345</button></td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+
+    h += '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois »</div></main>';
+    root.innerHTML = h;
+
+    document.getElementById('btnOutBO').onclick = logout;
+    document.getElementById('btnChgPwBO').onclick = function() { openChangeOwnPasswordModal(user); };
+    document.getElementById('btnNotifBO').onclick = function() { boTab = 'NOTIF'; renderBO(); };
+    var bts = root.querySelectorAll('[data-bt]'); for (var i = 0; i < bts.length; i++) bts[i].onclick = function() { boTab = this.getAttribute('data-bt'); renderBO(); window.scrollTo(0, 0); };
+    if (boTab === 'NOTIF') bindNotificationsEvents(root, user, renderBO, function(tab) { boTab = (tab === 'CREDIT' || tab === 'MISSIONS' || tab === 'STOCK' || tab === 'REPORTS') ? tab : 'EXEC'; renderBO(); });
+
+    if (document.getElementById('flPeriod')) document.getElementById('flPeriod').onchange = function() { fPeriod = this.value; renderBO(); };
+    if (document.getElementById('flZone')) document.getElementById('flZone').onchange = function() { fZone = this.value; fDepot = 'ALL'; fRep = 'ALL'; renderBO(); };
+    if (document.getElementById('flDepot')) document.getElementById('flDepot').onchange = function() { fDepot = this.value; fRep = 'ALL'; renderBO(); };
+    if (document.getElementById('flRep')) document.getElementById('flRep').onchange = function() { fRep = this.value; renderBO(); };
+    if (document.getElementById('flFam')) document.getElementById('flFam').onchange = function() { fFam = this.value; renderBO(); };
+    if (document.getElementById('flPdv')) document.getElementById('flPdv').onchange = function() { fPdv = this.value; renderBO(); };
+    if (document.getElementById('flSeg')) document.getElementById('flSeg').onchange = function() { fSeg = this.value; renderBO(); };
+    if (document.getElementById('flPerf')) document.getElementById('flPerf').onchange = function() { fPerf = this.value; renderBO(); };
+    if (document.getElementById('btnResetFilters')) document.getElementById('btnResetFilters').onclick = function() { fPeriod = 'DEC'; fZone = (user.role === 'CDZ') ? user.zone : 'ALL'; fDepot = 'ALL'; fRep = 'ALL'; fFam = 'ALL'; fPdv = 'ALL'; fSeg = 'ALL'; fPerf = 'ALL'; renderBO(); showToast('↺ Filtres réinitialisés'); };
+    if (document.getElementById('btnExportCSV')) document.getElementById('btnExportCSV').onclick = function() {
+      var csv = ['Representant;Zone;Depot;Clients;Actifs;Scan_Pct;Realise_kg;Objectif_kg;Atteinte_Pct;CA_DT'];
+      agg.reps.forEach(function(r) { csv.push([r.name, r.zone, r.depot, r.clients, r.act, r.tauxScan + '%', r.realKg, r.objKg, r.pctKg + '%', r.ca].join(';')); });
+      var blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'EXCELLO_PRO_' + fPeriod + '.csv'; a.click();
+      showToast('📥 Export CSV téléchargé !');
+    };
+    if (document.getElementById('selRep')) document.getElementById('selRep').onchange = function() { selRepId = this.value; renderBO(); };
+
+    var tpls = root.querySelectorAll('[data-tpl]');
+    for (var i = 0; i < tpls.length; i++) tpls[i].onclick = function() {
+      var tp = this.getAttribute('data-tpl');
+      if (tp === 'PROSP') { document.getElementById('mCat').value = 'Prospection Nouveaux PDV'; document.getElementById('mTitle').value = 'Ouverture de 3 nouveaux PDV actifs cette semaine'; document.getElementById('mDesc').value = 'Prospection ciblée sur Supérettes et Alimentation Générale.'; }
+      else if (tp === 'RETARD') { document.getElementById('mCat').value = 'Focus Famille en retard'; document.getElementById('mFam').value = 'Miel'; document.getElementById('mTitle').value = 'Plan d’accélération sur la famille Miel'; document.getElementById('mDesc').value = 'Proposer systématiquement la famille Miel à tous les clients A et B.'; }
+      else if (tp === 'INACTIF') { document.getElementById('mCat').value = 'Réactivation client inactif'; document.getElementById('mTitle').value = 'Réactivation des clients non servis ce mois'; document.getElementById('mDesc').value = 'Visite prioritaire des PDV inactifs ce mois.'; }
+    };
+
+    if (document.getElementById('btnSendMission')) document.getElementById('btnSendMission').onclick = function() {
+      var title = (document.getElementById('mTitle').value || '').trim();
+      if (!title) return showToast('⚠️ Saisissez le titre de la mission');
+      var tgt = document.getElementById('mTgt').value.split(':');
+      var newM = { id: 'MIS-' + Date.now(), fromId: user.id, fromName: user.name + ' (Niv.' + user.level + ')', fromLevel: user.level, targetType: tgt[0], targetValue: tgt[1], category: document.getElementById('mCat').value, family: document.getElementById('mFam').value, priority: document.getElementById('mPrio').value, title: title, desc: (document.getElementById('mDesc').value || '').trim(), createdAt: nowFR(), progressByUser: {} };
+      var allM = loadList(MISSIONS_KEY); allM.unshift(newM); saveList(MISSIONS_KEY, allM);
+      pushNotification(getExpectedRecipientsForMission(newM).map(function(u) { return u.id; }), 'MISSION', '🎯 Nouvelle Mission · ' + user.name, title, newM.id, 'mis');
+      showToast('📤 Mission envoyée et notifiée aux destinataires !'); renderBO();
+    };
+
+    var uboms = root.querySelectorAll('[data-updboms]');
+    for (var i = 0; i < uboms.length; i++) uboms[i].onclick = function() {
+      var mid = this.getAttribute('data-updboms'), pctVal = +document.getElementById('bopct_' + mid).value, noteVal = (document.getElementById('bonote_' + mid).value || '').trim();
+      var all = loadList(MISSIONS_KEY), m = all.find(function(x) { return x.id === mid; });
+      if (m) { m.progressByUser = m.progressByUser || {}; m.progressByUser[user.id] = { pct: pctVal, stage: pctVal == 100 ? 'Clôturée' : pctVal + '%', note: noteVal, updatedAt: nowFR() }; saveList(MISSIONS_KEY, all); showToast('📡 Avancement mis à jour (' + pctVal + '%)'); renderBO(); }
+    };
+
+    var crApps = root.querySelectorAll('[data-crapp]');
+    for (var i = 0; i < crApps.length; i++) crApps[i].onclick = function() {
+      var crid = this.getAttribute('data-crapp'), listC = loadList(CREDITS_KEY), cr = listC.find(function(x) { return x.id === crid; });
+      if (!cr) return; cr.status = canRoleApproveAmount(user.role, Number(cr.amount)) ? 'APPROVED' : 'PENDING_MCV'; saveList(CREDITS_KEY, listC);
+      pushNotification([cr.repId].concat(getSupervisorsForRep(cr.repId)), 'CREDIT', '✅ Dérogation ' + (cr.status === 'APPROVED' ? 'Validée' : 'Pré-validée'), user.name + ' · ' + cr.clientName, cr.id, 'cred');
+      showToast('✅ Enregistré et notifié !'); renderBO();
+    };
+    var crRejs = root.querySelectorAll('[data-crrej]');
+    for (var i = 0; i < crRejs.length; i++) crRejs[i].onclick = function() {
+      var crid = this.getAttribute('data-crrej'), listC = loadList(CREDITS_KEY), cr = listC.find(function(x) { return x.id === crid; });
+      if (!cr) return; cr.status = 'REJECTED'; saveList(CREDITS_KEY, listC);
+      pushNotification([cr.repId].concat(getSupervisorsForRep(cr.repId)), 'CREDIT', '❌ Dérogation Refusée', user.name + ' · ' + cr.clientName, cr.id, 'cred');
+      showToast('❌ Refusé et notifié !'); renderBO();
+    };
+
+    if (document.getElementById('btnSavePrimeCfg')) document.getElementById('btnSavePrimeCfg').onclick = function() {
+      var mx = Number(document.getElementById('inpPrimeMax').value || 100), wr = Number(document.getElementById('inpWResp').value || 0), wm = Number(document.getElementById('inpWMis').value || 0), ws = Number(document.getElementById('inpWSpd').value || 0);
+      if (wr + wm + ws !== 100) return showToast('⚠️ La somme des 3 taux doit être égale à 100 % !');
+      savePrimeBudget(mx); savePrimeWeights(wr, wm, ws); showToast('🏆 Barème et taux mis à jour !'); renderBO();
+    };
+    var vrbs = root.querySelectorAll('[data-valrep]');
+    for (var i = 0; i < vrbs.length; i++) vrbs[i].onclick = function() {
+      var rid = this.getAttribute('data-valrep'), dirTxt = (document.getElementById('dir_' + rid).value || '').trim();
+      var listR = loadList(REPORTS_KEY), itemR = listR.find(function(x) { return x.id === rid; });
+      if (itemR) { itemR.readBy = itemR.readBy || {}; itemR.readBy[user.id] = nowFR(); if (dirTxt) { itemR.directives = itemR.directives || []; itemR.directives.push({ from: user.name, text: dirTxt, at: nowFR() }); } saveList(REPORTS_KEY, listR); pushNotification([itemR.repId], 'RAPPORT', '✅ Rapport validé par ' + user.name, dirTxt || 'Rapport validé.', itemR.id, 'rep'); showToast('✅ Rapport validé !'); renderBO(); }
+    };
+    var rsks = root.querySelectorAll('[data-restock]');
+    for (var i = 0; i < rsks.length; i++) rsks[i].onclick = function() {
+      var key = this.getAttribute('data-restock'), adj = {}; try { adj = JSON.parse(localStorage.getItem('excello_stock_adj_v8') || '{}'); } catch(e) {}
+      adj[key] = Number(adj[key] || 0) + 30; localStorage.setItem('excello_stock_adj_v8', JSON.stringify(adj)); showToast('✅ +30 cartons ajoutés !'); renderBO();
+    };
+    if (document.getElementById('btnAddCli')) document.getElementById('btnAddCli').onclick = function() {
+      var rid = document.getElementById('gRep').value, nm = (document.getElementById('gName').value || '').trim().toUpperCase();
+      if (!nm) return showToast('⚠️ Saisissez le nom'); EXCELLO.reps[rid].c.unshift(['NEW' + Date.now().toString().slice(-4), nm, 'SECTEUR', 0, 0, 15, 'B', 'Nouveau', 'Supérette', [], 0, 0]); showToast('✅ Client ajouté !'); renderBO();
+    };
+    var rsts = root.querySelectorAll('[data-reset]');
+    for (var i = 0; i < rsts.length; i++) rsts[i].onclick = function() { var uid = this.getAttribute('data-reset'), st = loadAuthStore(); st[uid].pass = '12345'; saveAuthStore(st); showToast('🔄 MDP remis à 12345'); renderBO(); };
+  }
+  renderBO();
+}
+
+boot();
+</script>
+<script>
+// === SYNCHRONISATION GOOGLE SHEETS (100% GRATUIT & MULTI-UTILISATEURS) ===
+const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbzOnrP4oHMNDpCR48hdUv73WNIYh8qQ9IzrKuuDfNsEU3RKiNv3etm7S0KXexAsRS7Akw/exec";
+
+(function initGoogleSheetsSync() {
+  const SYNC_KEYS = [
+    'excello_reports_v8', 'excello_missions_v8', 'excello_credits_v8', 'excello_notifs_v8',
+    'excello_pwd_req_v8', 'excello_stock_req_v8', 'excello_stock_adj_v8',
+    'excello_prime_cfg_v8', 'excello_prime_weights_v8', 'excello_auth_v8'
+  ];
+
+  // Badge visuel discret d'état de connexion
+  const badge = document.createElement('div');
+  badge.id = 'cloudLiveBadge';
+  badge.style.cssText = 'position:fixed;bottom:14px;right:14px;background:rgba(7,30,61,.92);color:#FDE047;border:1px solid rgba(253,224,71,.45);padding:5px 11px;border-radius:99px;font:700 11px sans-serif;z-index:990;box-shadow:0 6px 18px rgba(0,0,0,.22);pointer-events:none';
+  badge.textContent = '🟡 Local (URL Sheets à configurer)';
+  document.body.appendChild(badge);
+
+  function isConfigured() {
+    return GOOGLE_SHEETS_API_URL && GOOGLE_SHEETS_API_URL.startsWith('https://script.google.com/');
+  }
+
+  // Envoi d'une mise à jour vers Google Sheets (POST)
+  window._syncKeyToCloud = function(key, value) {
+    if (!isConfigured() || SYNC_KEYS.indexOf(key) < 0) return;
+    fetch(GOOGLE_SHEETS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: key, payload: JSON.stringify(value) })
+    }).then(function(res) {
+      if (res.ok) {
+        badge.style.color = '#4ADE80';
+        badge.style.borderColor = 'rgba(74,222,128,.45)';
+        badge.textContent = '🟢 Google Sheets · Synchronisé';
+      }
+    }).catch(function(err) {
+      console.warn('Erreur écriture Google Sheets:', err);
+      badge.style.color = '#F87171';
+      badge.textContent = '🔴 Hors ligne (Google Sheets)';
+    });
+  };
+
+  // Récupération périodique des données partagées (GET)
+  async function pullFromSheets() {
+    if (!isConfigured()) return;
+    try {
+      const res = await fetch(GOOGLE_SHEETS_API_URL + '?t=' + Date.now());
+      if (!res.ok) return;
+      const json = await res.json();
+      if (!json || !json.ok || !json.data) return;
+
+      let updated = false;
+      SYNC_KEYS.forEach(function(key) {
+        if (typeof json.data[key] === 'string' && json.data[key].length > 0) {
+          if (localStorage.getItem(key) !== json.data[key]) {
+            localStorage.setItem(key, json.data[key]);
+            updated = true;
+            if (typeof window._onCloudDataUpdate === 'function') {
+              window._onCloudDataUpdate(key);
+            }
+          }
+        }
+      });
+
+      badge.style.color = '#4ADE80';
+      badge.style.borderColor = 'rgba(74,222,128,.45)';
+      badge.textContent = updated ? '🟢 Google Sheets · Mis à jour' : '🟢 Google Sheets · En ligne';
+    } catch (e) {
+      console.warn('Erreur lecture Google Sheets:', e);
+    }
+  }
+
+  if (isConfigured()) {
+    badge.textContent = '🔄 Connexion Google Sheets...';
+    pullFromSheets();
+    // Rafraîchissement automatique toutes les 8 secondes pour le multi-utilisateurs
+    setInterval(pullFromSheets, 8000);
+  }
+})();
+</script>
+</body>
+</html>
