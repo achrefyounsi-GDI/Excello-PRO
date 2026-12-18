@@ -1237,12 +1237,86 @@ function launchRepApp(user) {
 
   function detail() {
     var c = D.c.find(function(x) { return x[0] == cur; }), s = S[cur] || {};
-    app.innerHTML = '<button class="back" id="bk">← Retour</button><div class="card"><div class="nm">' + esc(c[1]) + '</div><div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · ' + esc(c[8] || '') + '</div></div>'
-      + '<div class="kpis"><div class="kpi"><b>' + fm1(c[5]) + '</b><span>Objectif Déc. (kg)</span></div><div class="kpi"><b>' + fm1(got(c)) + '</b><span>Réalisé (kg)</span></div></div>'
-      + '<div class="card"><label>Statut</label><select id="st">' + ['À visiter','Commande prise','Visité','Reporté'].map(function(o){ return '<option' + ((s.s||'À visiter')==o?' selected':'') + '>' + o + '</option>'; }).join('') + '</select>'
-      + '<label>Note</label><input type="text" id="obs" value="' + esc(s.obs||'') + '"><button class="main" id="svD">Enregistrer</button></div>' + foot();
+    var fams = s.fams || [];
+    var eligIds = getCreditEligibleMap()[user.id] || [];
+    var isElig = eligIds.indexOf(c[0]) >= 0;
+    var pctC = c[5] > 0 ? pctR(got(c), c[5]) : 0;
+    var recos = c[9] || [];
+    var clientOrders = (D.v || []).filter(function(o) { return o.cid === c[0]; });
+
+    var h = '<button class="back" id="bk">← Retour à la liste</button>'
+      + '<div class="card"><div class="row"><div class="grow">'
+      + '<div class="nm">' + esc(c[1]) + '</div>'
+      + '<div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · <span class="pdv-badge">' + esc(c[8] || '') + '</span>'
+      + (isElig ? '<span class="tag" style="background:#F3E8FF;color:#6B21A8">💳 Crédit Autorisé</span>' : '') + '</div></div>'
+      + '<span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span></div></div>'
+      + '<div class="kpis">'
+      + '<div class="kpi"><b>' + fm1(c[5]) + ' kg</b><span>Objectif Décembre</span><span class="pct-pill d-ns">Oct ' + fm1(c[10] || 0) + ' · Nov ' + fm1(c[11] || 0) + '</span></div>'
+      + '<div class="kpi"><b>' + fm1(got(c)) + ' kg</b><span>Réalisé (' + pctC + ' %)</span><span class="pct-pill ' + (pctC >= 50 ? 'd-ok' : 'd-lim') + '">Reste : ' + fm1(rest(c)) + ' kg</span></div></div>';
+
+    if (recos.length > 0) {
+      h += '<div class="card" style="border-left:5px solid var(--teal)"><div class="nm" style="margin-bottom:6px">💡 Recommandations · Familles inactives à relancer</div>'
+        + recos.map(function(rc) {
+          return '<div class="ord-line"><div><span class="fam-badge">' + esc(rc.label) + '</span> <span class="sub">Inactif ' + rc.months + ' mois · Stock: ' + fm1(rc.stockCtn) + ' ctn</span></div>'
+            + '<button type="button" class="chip qbtn" data-addreco="' + esc(rc.code) + '" data-recokg="' + rc.sugKg + '" style="min-height:28px;padding:3px 9px;font-size:11px">+ ' + fm1(rc.sugKg) + ' kg</button></div>';
+        }).join('') + '</div>';
+    }
+
+    h += '<div class="card"><div class="nm" style="margin-bottom:6px">🛒 Saisie Vente du Jour par Famille (10 Familles)</div>'
+      + '<div class="btn-grid"><div><label>Famille</label><select id="addFamCode">'
+      + EXCELLO.families.map(function(f) { return '<option value="' + esc(f.code) + '">' + esc(f.label) + ' (' + fm1(f.kg_per_ctn) + ' kg/ctn)</option>'; }).join('')
+      + '</select></div><div><label>Quantité (kg)</label><input type="number" id="addFamKg" step="0.1" min="0.1" value="5.0"></div></div>'
+      + '<button type="button" class="main wa-btn" id="btnAddFamLine">➕ Ajouter à la commande</button>';
+    if (fams.length > 0) {
+      h += '<div class="ord-box" style="margin-top:10px"><div class="sub" style="margin-bottom:4px"><b>Lignes saisies ce jour (' + fm1(terrainKg(c[0])) + ' kg) :</b></div>'
+        + fams.map(function(ln, idx) {
+          var fi = FAM_MAP[ln.code] || { label: ln.code };
+          return '<div class="ord-line"><div><b>' + esc(fi.label) + '</b></div><div><b>' + fm1(ln.kg) + ' kg</b> <button type="button" class="chip" data-delfam="' + idx + '" style="min-height:24px;padding:1px 7px;color:#991B1B;border-color:#FECACA">✕</button></div></div>';
+        }).join('') + '</div>';
+    }
+    h += '</div>';
+
+    h += '<div class="card"><label>Statut de visite</label><select id="st">'
+      + ['À visiter','Commande prise','Visité','Reporté','Fermé / Absent'].map(function(o) { return '<option' + ((s.s || 'À visiter') == o ? ' selected' : '') + '>' + o + '</option>'; }).join('')
+      + '</select><label>Note / Observation terrain</label><input type="text" id="obs" value="' + esc(s.obs || '') + '" placeholder="Ex: Commande confirmée, livraison demain...">'
+      + '<button class="main" id="svD">💾 Enregistrer la fiche</button></div>';
+
+    if (clientOrders.length > 0) {
+      h += '<div class="card"><div class="nm" style="margin-bottom:6px">📋 Historique Commandes du Mois</div>'
+        + clientOrders.map(function(o) {
+          return '<div class="sub" style="margin-bottom:4px">Facture du <b>' + esc(o.date) + '</b> · <b>' + fm1(o.kg) + ' kg</b> · ' + fm(o.ca) + ' DT</div>'
+            + '<div class="ord-box">' + o.lines.map(function(l) { return '<div class="ord-line"><span>' + esc(l.label) + '</span><b>' + fm1(l.kg) + ' kg (' + fm(l.dt) + ' DT)</b></div>'; }).join('') + '</div>';
+        }).join('') + '</div>';
+    }
+
+    app.innerHTML = h + foot();
     document.getElementById('bk').onclick = function() { cur = null; render(); };
-    document.getElementById('svD').onclick = function() { S[cur] = S[cur] || {}; S[cur].s = document.getElementById('st').value; S[cur].d = todayISO(); S[cur].obs = document.getElementById('obs').value; save(); detail(); };
+    document.getElementById('svD').onclick = function() {
+      S[cur] = S[cur] || {}; S[cur].s = document.getElementById('st').value; S[cur].d = todayISO(); S[cur].obs = document.getElementById('obs').value;
+      save(); detail();
+    };
+    document.getElementById('btnAddFamLine').onclick = function() {
+      var code = document.getElementById('addFamCode').value;
+      var kg = Number(document.getElementById('addFamKg').value || 0);
+      if (kg <= 0) return showToast('⚠️ Saisissez une quantité positive');
+      S[cur] = S[cur] || {}; S[cur].fams = S[cur].fams || [];
+      S[cur].fams.push({ code: code, kg: kg });
+      S[cur].s = 'Commande prise'; S[cur].d = todayISO();
+      save(); detail();
+    };
+    var rBtns = app.querySelectorAll('[data-addreco]');
+    for (var i = 0; i < rBtns.length; i++) rBtns[i].onclick = function() {
+      var code = this.getAttribute('data-addreco'), kg = Number(this.getAttribute('data-recokg'));
+      S[cur] = S[cur] || {}; S[cur].fams = S[cur].fams || [];
+      S[cur].fams.push({ code: code, kg: kg });
+      S[cur].s = 'Commande prise'; S[cur].d = todayISO();
+      save(); detail();
+    };
+    var dBtns = app.querySelectorAll('[data-delfam]');
+    for (var j = 0; j < dBtns.length; j++) dBtns[j].onclick = function() {
+      var idx = Number(this.getAttribute('data-delfam'));
+      if (S[cur] && S[cur].fams) { S[cur].fams.splice(idx, 1); save(); detail(); }
+    };
   }
 
   function credv() {
@@ -1250,21 +1324,57 @@ function launchRepApp(user) {
     var eligClients = D.c.filter(function(c) { return eligIds.indexOf(c[0]) >= 0; });
     var myCredits = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; });
     var h = '<h2>💳 Dérogations Crédit (5 Clients Autorisés)</h2><div class="card"><label>Client autorisé</label><select id="crClient">'
-      + eligClients.map(function(c){ return '<option value="' + esc(c[0]) + '">' + esc(c[0]) + ' · ' + esc(c[1]) + '</option>'; }).join('') + '</select>'
+      + eligClients.map(function(c) { return '<option value="' + esc(c[0]) + '">' + esc(c[0]) + ' · ' + esc(c[1]) + '</option>'; }).join('') + '</select>'
       + '<div class="btn-grid"><div><label>Montant (DT)</label><input type="number" id="crAmount" value="650"></div><div><label>Mode</label><select id="crMode"><option value="Chèque">Chèque</option><option value="Traite">Traite</option><option value="Virement bancaire">Virement</option><option value="Espèces">Espèces</option></select></div></div>'
       + '<div class="btn-grid"><div><label>Date création</label><input type="date" id="crCreateDate" value="' + todayISO() + '"></div><div><label>Date échéance (max 21j)</label><input type="date" id="crDueDate" value="' + addDaysISO(todayISO(), 15) + '"></div></div>'
-      + '<button class="main" id="btnSubmitCredit">📨 Envoyer la demande</button></div>'
-      + myCredits.map(function(cr){ return '<div class="card credit-card"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + '</div><div class="sub">' + fm(cr.amount) + ' DT · ' + esc(cr.payMode) + ' · Éch. ' + fd(cr.dueDateISO) + '</div></div><span class="tag d-lim">' + esc(cr.settled ? 'Soldée' : cr.status) + '</span></div></div>'; }).join('');
+      + '<button class="main" id="btnSubmitCredit">📨 Envoyer la demande</button></div>';
+
+    myCredits.forEach(function(cr) {
+      var al = getCreditAlertStatus(cr);
+      var cls = cr.settled ? ' settled' : ((al && al.type === 'OVERDUE') ? ' overdue' : '');
+      h += '<div class="card credit-card' + cls + '"><div class="row"><div class="grow">'
+        + '<div class="nm">' + esc(cr.clientName) + '</div>'
+        + '<div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch. ' + fd(cr.dueDateISO) + '</div>'
+        + (al ? '<div style="margin-top:4px"><span class="tag ' + (al.type === 'OVERDUE' || al.type === 'TODAY' ? 'd-rup' : 'd-lim') + '">' + esc(al.label) + '</span></div>' : '')
+        + (cr.settled && cr.settlement ? '<div class="sub" style="color:#166534;margin-top:4px">✅ Soldée le ' + esc(cr.settlement.at) + ' · ' + esc(cr.settlement.mode) + ' · Réf: ' + esc(cr.settlement.ref) + (cr.settlement.proofName ? ' · 📎 ' + esc(cr.settlement.proofName) : '') + '</div>' : '')
+        + '</div><span class="tag ' + (cr.settled || cr.status === 'APPROVED' ? 'd-ok' : (cr.status === 'REJECTED' ? 'd-rup' : 'd-lim')) + '">' + esc(cr.settled ? 'Soldée' : cr.status) + '</span></div>';
+
+      if (cr.status === 'APPROVED' && !cr.settled) {
+        h += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln)">'
+          + '<div class="btn-grid"><div><label>Mode de règlement</label><select id="smode_' + esc(cr.id) + '"><option value="Espèces">Espèces</option><option value="Chèque">Chèque</option><option value="Virement">Virement bancaire</option><option value="Traite">Traite</option></select></div>'
+          + '<div><label>N° Reçu / Référence</label><input type="text" id="sref_' + esc(cr.id) + '" placeholder="Ex: CHQ-44521 / REC-09"></div></div>'
+          + '<label>Pièce justificative (Photo reçu / bordereau)</label><input type="file" id="sfile_' + esc(cr.id) + '" accept="image/*,.pdf">'
+          + '<button type="button" class="main wa-btn" data-settlecr="' + esc(cr.id) + '">✅ Enregistrer le règlement & Clôturer</button></div>';
+      }
+      h += '</div>';
+    });
+
     app.innerHTML = h + foot();
     document.getElementById('btnSubmitCredit').onclick = function() {
       var cid = document.getElementById('crClient').value, amt = Number(document.getElementById('crAmount').value || 0), mode = document.getElementById('crMode').value;
       var cDate = document.getElementById('crCreateDate').value || todayISO(), dDate = document.getElementById('crDueDate').value || addDaysISO(cDate, 15);
-      var cliObj = D.c.find(function(x){ return x[0] === cid; });
+      var cliObj = D.c.find(function(x) { return x[0] === cid; });
       var listC = loadList(CREDITS_KEY);
-      listC.unshift({ id:'CRD-'+Date.now(), repId:user.id, repName:D.rep, zone:D.zone, clientId:cid, clientName:cliObj?cliObj[1]:cid, amount:amt, payMode:mode, days:diffDaysISO(cDate,dDate), createdDateISO:cDate, dueDateISO:dDate, status:'PENDING', settled:false, approvals:[], createdAt:nowFR() });
+      listC.unshift({ id: 'CRD-' + Date.now(), repId: user.id, repName: D.rep, zone: D.zone, clientId: cid, clientName: cliObj ? cliObj[1] : cid, amount: amt, payMode: mode, days: diffDaysISO(cDate, dDate), createdDateISO: cDate, dueDateISO: dDate, status: 'PENDING', settled: false, approvals: [], createdAt: nowFR() });
       saveList(CREDITS_KEY, listC);
-      pushNotification(getSupervisorsForRep(user.id), 'CREDIT', '💳 Nouvelle dérogation (' + fm(amt) + ' DT)', D.rep + ' · ' + (cliObj?cliObj[1]:cid), '', 'CREDIT');
+      pushNotification(getSupervisorsForRep(user.id), 'CREDIT', '💳 Nouvelle dérogation (' + fm(amt) + ' DT)', D.rep + ' · ' + (cliObj ? cliObj[1] : cid), '', 'CREDIT');
       showToast('📨 Demande envoyée !'); credv();
+    };
+    var stBtns = app.querySelectorAll('[data-settlecr]');
+    for (var i = 0; i < stBtns.length; i++) stBtns[i].onclick = function() {
+      var crid = this.getAttribute('data-settlecr');
+      var refVal = (document.getElementById('sref_' + crid).value || '').trim();
+      var modeVal = document.getElementById('smode_' + crid).value;
+      var fInput = document.getElementById('sfile_' + crid);
+      var proofName = (fInput && fInput.files && fInput.files[0]) ? fInput.files[0].name : '';
+      if (!refVal) return showToast('⚠️ Saisissez la référence du reçu / chèque');
+      var listC = loadList(CREDITS_KEY), cr = listC.find(function(x) { return x.id === crid; });
+      if (!cr) return;
+      cr.settled = true;
+      cr.settlement = { mode: modeVal, ref: refVal, proofName: proofName, at: nowFR(), by: user.id };
+      saveList(CREDITS_KEY, listC);
+      pushNotification(getSupervisorsForRep(user.id), 'CREDIT', '✅ Règlement encaissé · ' + cr.clientName, D.rep + ' · ' + fm(cr.amount) + ' DT (' + modeVal + ' · Réf: ' + refVal + ')', cr.id, 'CREDIT');
+      updBadges(); showToast('✅ Règlement enregistré !'); credv();
     };
   }
 
@@ -1287,23 +1397,68 @@ function launchRepApp(user) {
 
   function stockv() {
     var eff = getEffectiveStockForRep(user.id);
-    app.innerHTML = '<h2>Stock Dépôt · ' + esc(D.depot) + '</h2>' + eff.map(function(a){ return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(a.label) + '</div><div class="sub">' + fm1(a.ctn) + ' cartons</div></div><span class="tag ' + (a.ctn>=20?'d-ok':(a.ctn>0?'d-lim':'d-rup')) + '">' + esc(a.status) + '</span></div></div>'; }).join('') + foot();
+    app.innerHTML = '<h2>📦 Stock Dépôt · ' + esc(D.depot) + '</h2>' + eff.map(function(a) {
+      var isLow = a.ctn < 20;
+      return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(a.label) + '</div><div class="sub">' + fm1(a.ctn) + ' cartons · ' + fm1(a.kg) + ' kg</div></div>'
+        + '<span class="tag ' + (a.ctn >= 20 ? 'd-ok' : (a.ctn > 0 ? 'd-lim' : 'd-rup')) + '">' + esc(a.status) + '</span></div>'
+        + (isLow ? '<button type="button" class="main danger-btn" style="margin-top:8px;min-height:36px;padding:7px 12px;font-size:12px" data-reqstk="' + esc(a.code) + '" data-reqlabel="' + esc(a.label) + '" data-reqctn="' + a.ctn + '">🚨 Signaler urgence réapprovisionnement</button>' : '')
+        + '</div>';
+    }).join('') + foot();
+    var reqs = app.querySelectorAll('[data-reqstk]');
+    for (var i = 0; i < reqs.length; i++) reqs[i].onclick = function() {
+      var code = this.getAttribute('data-reqstk'), lbl = this.getAttribute('data-reqlabel'), ctn = this.getAttribute('data-reqctn');
+      var listS = loadList(STOCK_REQ_KEY);
+      listS.unshift({ id: 'STK-' + Date.now(), repId: user.id, repName: D.rep, depot: D.depot, zone: D.zone, code: code, label: lbl, ctn: Number(ctn), date: nowFR(), status: 'OUVERTE' });
+      saveList(STOCK_REQ_KEY, listS);
+      pushNotification(['GES', 'DG', 'DC', 'MCV'].concat(getSupervisorsForRep(user.id)), 'SYSTEME', '🚨 Urgence Stock · ' + lbl, D.depot + ' (' + fm1(ctn) + ' ctn restants) signalé par ' + D.rep, '', 'STOCK');
+      showToast('🚨 Alerte réapprovisionnement envoyée au Gestionnaire !');
+    };
   }
 
   function famv() {
-    app.innerHTML = '<h2>Suivi Multi-Mois · 10 Familles</h2>' + EXCELLO.families.map(function(f){ var val = D.q.kg[f.code]||0, obj = D.q.okg[f.code]||1, pct = pctR(val,obj); return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(f.label) + '</div><div class="sub">' + fm1(val) + ' / ' + fm1(obj) + ' kg</div></div><span class="tag d-ok">' + pct + '%</span></div><div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100,pct) + '%"></i></div></div>'; }).join('') + foot();
+    app.innerHTML = '<h2>Suivi Multi-Mois · 10 Familles</h2>' + EXCELLO.families.map(function(f) { var val = D.q.kg[f.code] || 0, obj = D.q.okg[f.code] || 1, pct = pctR(val, obj); return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(f.label) + '</div><div class="sub">' + fm1(val) + ' / ' + fm1(obj) + ' kg</div></div><span class="tag d-ok">' + pct + '%</span></div><div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100, pct) + '%"></i></div></div>'; }).join('') + foot();
   }
 
   function repv() {
     var ds = dayStats(repDate), ks = kpiSummary();
-    var txt = 'RAPPORT ' + D.rep + ' (' + fd(repDate) + ')\nVisites: ' + ds.vis + ' | Cmd: ' + ds.cmd + ' | +' + fm1(ds.kg) + ' kg';
-    app.innerHTML = '<h2>Transmission Rapport</h2><div class="card"><div class="report-box">' + esc(txt) + '</div><button class="main" id="bSendSite">🚀 Envoyer sur EXCELLO PRO</button></div>' + foot();
+    var linesTxt = [];
+    ds.rows.forEach(function(r) {
+      var famSummary = ((r.z.fams || []).map(function(x) { return x.code + ' ' + fm1(x.kg) + 'kg'; })).join(', ');
+      linesTxt.push('- ' + r.c[1] + ' [' + (r.z.s || 'Visité') + '] ' + (r.w > 0 ? '+' + fm1(r.w) + 'kg' : '') + (famSummary ? ' (' + famSummary + ')' : '') + (r.z.obs ? ' | Note: ' + r.z.obs : ''));
+    });
+    var txt = 'EXCELLO PRO · RAPPORT QUOTIDIEN\n'
+      + 'Représentant : ' + D.rep + ' (' + D.zone + ')\n'
+      + 'Dépôt : ' + D.depot + '\n'
+      + 'Date : ' + fd(repDate) + '\n'
+      + '------------------------------\n'
+      + 'Visites : ' + ds.vis + ' | Commandes : ' + ds.cmd + ' | Vendu : +' + fm1(ds.kg) + ' kg\n'
+      + 'Cumul Mois : ' + fm1(ks.realKg) + ' / ' + fm1(ks.objKg) + ' kg (' + ks.pctKg + ' %)\n'
+      + 'Active Store : ' + ks.realAct + ' / ' + ks.objAct + ' (' + ks.tauxScan + ' %)\n'
+      + (linesTxt.length > 0 ? '------------------------------\nDÉTAIL TERRAIN :\n' + linesTxt.join('\n') : '');
+
+    app.innerHTML = '<h2>📤 Transmission Rapport Quotidien</h2>'
+      + '<div class="card"><label>Date du rapport</label><input type="date" id="repDtInp" value="' + esc(repDate) + '"></div>'
+      + '<div class="card"><div class="report-box">' + esc(txt) + '</div>'
+      + '<button class="main" id="bSendSite">🚀 Envoyer sur EXCELLO PRO (Temps réel)</button>'
+      + '<div class="btn-grid">'
+      + '<button type="button" class="main sec-btn" id="bCopyRep">📋 Copier le texte</button>'
+      + '<button type="button" class="main wa-btn" id="bWaRep">💬 Partager WhatsApp</button>'
+      + '</div></div>' + foot();
+
+    document.getElementById('repDtInp').onchange = function() { repDate = this.value || todayISO(); repv(); };
     document.getElementById('bSendSite').onclick = function() {
       var listR = loadList(REPORTS_KEY);
-      listR.unshift({ id:'REP-'+Date.now(), repId:user.id, repName:D.rep, zone:D.zone, depot:D.depot, dateFR:fd(repDate), sentAt:nowFR(), visites:ds.vis, commandes:ds.cmd, kgJour:ds.kg, text:txt, readBy:{}, directives:[] });
+      listR.unshift({ id: 'REP-' + Date.now(), repId: user.id, repName: D.rep, zone: D.zone, depot: D.depot, dateFR: fd(repDate), sentAt: nowFR(), visites: ds.vis, commandes: ds.cmd, kgJour: ds.kg, text: txt, readBy: {}, directives: [] });
       saveList(REPORTS_KEY, listR);
       pushNotification(getSupervisorsForRep(user.id), 'RAPPORT', '📊 Nouveau rapport · ' + D.rep, ds.vis + ' visites, +' + fm1(ds.kg) + ' kg', '', 'REPORTS');
-      showToast('🚀 Rapport transmis !');
+      showToast('🚀 Rapport transmis en temps réel !');
+    };
+    document.getElementById('bCopyRep').onclick = function() {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { showToast('📋 Rapport copié !'); });
+      else showToast('Sélectionnez le texte pour copier');
+    };
+    document.getElementById('bWaRep').onclick = function() {
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     };
   }
 
@@ -1541,9 +1696,21 @@ function launchBackOffice(user) {
       visibleCredits.forEach(function(cr) {
         var isPend = !cr.settled && cr.status !== 'REJECTED' && (cr.status === 'PENDING' || cr.status === 'PENDING_MCV');
         var canApp = canRoleApproveAmount(user.role, Number(cr.amount));
-        h += '<div class="card credit-card' + (cr.settled ? ' settled' : '') + '"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + ' · ' + esc(cr.repName) + '</div><div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch : <b>' + fd(cr.dueDateISO) + '</b></div></div><span class="tag ' + (cr.settled ? 'd-ok' : (isPend ? 'd-lim' : 'd-ns')) + '">' + esc(cr.settled ? 'Soldée' : cr.status) + '</span></div>'
+        var al = getCreditAlertStatus(cr);
+        h += '<div class="card credit-card' + (cr.settled ? ' settled' : ((al && al.type === 'OVERDUE') ? ' overdue' : '')) + '"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + ' · ' + esc(cr.repName) + '</div><div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch : <b>' + fd(cr.dueDateISO) + '</b></div>'
+          + (al ? '<div style="margin-top:4px"><span class="tag ' + (al.type === 'OVERDUE' || al.type === 'TODAY' ? 'd-rup' : 'd-lim') + '">' + esc(al.label) + '</span></div>' : '')
+          + (cr.settled && cr.settlement ? '<div class="sub" style="color:#166534;margin-top:4px">✅ Soldée le ' + esc(cr.settlement.at) + ' · ' + esc(cr.settlement.mode) + ' · Réf: ' + esc(cr.settlement.ref) + (cr.settlement.proofName ? ' · 📎 ' + esc(cr.settlement.proofName) : '') + '</div>' : '')
+          + '</div><span class="tag ' + (cr.settled ? 'd-ok' : (isPend ? 'd-lim' : 'd-ns')) + '">' + esc(cr.settled ? 'Soldée' : cr.status) + '</span></div>'
           + (isPend ? '<div class="action-dock-bar"><button class="main danger-btn" data-crrej="' + esc(cr.id) + '">❌ Refuser</button><button class="main wa-btn" data-crapp="' + esc(cr.id) + '">' + (canApp ? '✅ Accepter & Valider' : '👍 Pré-valider') + '</button></div>' : '') + '</div>';
       });
+      if (user.level <= 3) {
+        var eligAll = getCreditEligibleMap();
+        h += '<h2>⚖️ Quota 5 Clients Autorisés au Crédit par RVD</h2><div class="card"><div class="btn-grid">'
+          + '<div><label>Représentant</label><select id="eligRepSel">' + Object.values(EXCELLO.reps).map(function(r) { return '<option value="' + esc(r.rep_id) + '">' + esc(r.rep) + '</option>'; }).join('') + '</select></div>'
+          + '<div><label>Clients actuels autorisés (max 5)</label><div id="eligCurrentBox" class="sub" style="padding:8px 0"></div></div></div>'
+          + '<label>Ajouter un client au quota (remplace si > 5)</label><select id="eligCliAdd"></select>'
+          + '<button type="button" class="main" id="btnAddElig">➕ Autoriser ce client au crédit</button></div>';
+      }
     } else if (boTab === 'PRIMES') {
       var curBudget = loadPrimeBudget(), cw = loadPrimeWeights();
       var listP = EXCELLO.users.filter(function(u) { return user.role === 'CDZ' ? (u.role === 'REP' && u.zone === user.zone) : ((u.role === 'CDZ' || u.role === 'REP') && (user.zone === 'NATIONAL' || u.zone === user.zone)); }).map(computeUserPrime).sort(function(a, b) { return b.score - a.score; });
@@ -1569,8 +1736,24 @@ function launchBackOffice(user) {
       h += '<h2>⚙️ Gestionnaire · Ajout PDV</h2><div class="card"><div class="btn-grid"><div><label>Représentant</label><select id="gRep">' + Object.values(EXCELLO.reps).map(function(r) { return '<option value="' + esc(r.rep_id) + '">' + esc(r.rep) + '</option>'; }).join('') + '</select></div><div><label>Nom du Client</label><input type="text" id="gName" placeholder="Ex: SUPERETTE"></div></div><button class="main" id="btnAddCli">✅ Ajouter</button></div>';
     } else if (boTab === 'IT') {
       var st = loadAuthStore();
-      h += '<h2>🔐 Annuaire Comptes IT</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>ID</th><th>Nom</th><th>MDP</th><th>Action</th></tr></thead><tbody>'
-        + EXCELLO.users.map(function(u) { return '<tr><td><b>' + esc(u.id) + '</b></td><td>' + esc(u.name) + '</td><td><code>' + esc((st[u.id] || {}).pass || '12345') + '</code></td><td><button class="chip" data-reset="' + esc(u.id) + '">Reset 12345</button></td></tr>'; }).join('') + '</tbody></table></div>';
+      var pReqs = loadList(PWD_REQ_KEY).filter(function(x) { return x.status === 'EN_ATTENTE'; });
+      h += '<h2>🔑 Demandes de Réinitialisation MDP (' + pReqs.length + ')</h2>';
+      if (pReqs.length === 0) h += '<div class="card"><div class="sub">Aucune demande en attente.</div></div>';
+      pReqs.forEach(function(rq) {
+        h += '<div class="card" style="border-left:5px solid #D97706"><div class="row"><div class="grow">'
+          + '<div class="nm">' + esc(rq.userName) + ' (' + esc(rq.userId) + ')</div>'
+          + '<div class="sub">' + esc(rq.date) + ' · ' + esc(rq.note) + '</div></div>'
+          + '<button type="button" class="main wa-btn" style="width:auto;margin:0;padding:8px 14px" data-apppwd="' + esc(rq.id) + '" data-appuid="' + esc(rq.userId) + '">✅ Reset à 12345</button></div></div>';
+      });
+      h += '<h2>🔐 Annuaire Comptes IT</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>ID</th><th>Nom</th><th>Statut</th><th>MDP</th><th>Actions</th></tr></thead><tbody>'
+        + EXCELLO.users.map(function(u) {
+          var uSt = st[u.id] || { pass: '12345', active: true };
+          return '<tr><td><b>' + esc(u.id) + '</b></td><td>' + esc(u.name) + '</td>'
+            + '<td><span class="tag ' + (uSt.active ? 'd-ok' : 'd-rup') + '">' + (uSt.active ? 'Actif' : 'Désactivé') + '</span></td>'
+            + '<td><code>' + esc(uSt.pass || '12345') + '</code></td>'
+            + '<td><button class="chip" data-reset="' + esc(u.id) + '">Reset 12345</button> '
+            + (u.id !== user.id ? '<button class="chip" data-toggleacc="' + esc(u.id) + '">' + (uSt.active ? 'Désactiver' : 'Activer') + '</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
 
     h += '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois »</div></main>';
@@ -1662,6 +1845,32 @@ function launchBackOffice(user) {
     };
     var rsts = root.querySelectorAll('[data-reset]');
     for (var i = 0; i < rsts.length; i++) rsts[i].onclick = function() { var uid = this.getAttribute('data-reset'), st = loadAuthStore(); st[uid].pass = '12345'; saveAuthStore(st); showToast('🔄 MDP remis à 12345'); renderBO(); };
+    var tAccs = root.querySelectorAll('[data-toggleacc]');
+    for (var i = 0; i < tAccs.length; i++) tAccs[i].onclick = function() { var uid = this.getAttribute('data-toggleacc'), st = loadAuthStore(); st[uid].active = !st[uid].active; saveAuthStore(st); showToast(st[uid].active ? '✅ Compte activé' : '⛔ Compte désactivé'); renderBO(); };
+    var apPwds = root.querySelectorAll('[data-apppwd]');
+    for (var i = 0; i < apPwds.length; i++) apPwds[i].onclick = function() {
+      var rid = this.getAttribute('data-apppwd'), uid = this.getAttribute('data-appuid');
+      var st = loadAuthStore(); if (st[uid]) { st[uid].pass = '12345'; saveAuthStore(st); }
+      var allR = loadList(PWD_REQ_KEY); var itm = allR.find(function(x) { return x.id === rid; }); if (itm) itm.status = 'TRAITEE';
+      saveList(PWD_REQ_KEY, allR); showToast('✅ MDP réinitialisé à 12345 pour ' + uid); renderBO();
+    };
+    if (document.getElementById('eligRepSel')) {
+      function fillEligBox() {
+        var rId = document.getElementById('eligRepSel').value;
+        var mp = getCreditEligibleMap();
+        var ids = mp[rId] || [];
+        document.getElementById('eligCurrentBox').innerHTML = ids.map(function(cid) { return '<span class="tag d-ok" style="margin:2px">' + esc(cid) + '</span>'; }).join(' ');
+        document.getElementById('eligCliAdd').innerHTML = EXCELLO.reps[rId].c.map(function(c) { return '<option value="' + esc(c[0]) + '">' + esc(c[0]) + ' · ' + esc(c[1]) + '</option>'; }).join('');
+      }
+      fillEligBox();
+      document.getElementById('eligRepSel').onchange = fillEligBox;
+      document.getElementById('btnAddElig').onclick = function() {
+        var rId = document.getElementById('eligRepSel').value, cId = document.getElementById('eligCliAdd').value;
+        var mp = getCreditEligibleMap(); mp[rId] = mp[rId] || [];
+        if (mp[rId].indexOf(cId) < 0) { if (mp[rId].length >= 5) mp[rId].shift(); mp[rId].push(cId); saveCreditEligibleMap(mp); showToast('✅ Client ' + cId + ' autorisé au crédit !'); fillEligBox(); }
+        else showToast('ℹ️ Client déjà dans le quota');
+      };
+    }
   }
   renderBO();
 }
