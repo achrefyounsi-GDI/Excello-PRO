@@ -846,21 +846,6 @@ function renderLogin(errMsg, okMsg) {
     if (store[user.id].pass !== pw) { errEl.style.display = 'block'; errEl.textContent = '❌ Mot de passe incorrect.'; return; }
 
     var curDev = getDeviceId();
-    var actSess = store[user.id].activeSession;
-    if (actSess && actSess.deviceId && actSess.deviceId !== curDev) {
-      pushNotification(
-        [user.id, 'IT'],
-        'SYSTEME',
-        '🚨 Tentative de connexion bloquée · ' + user.id,
-        'Quelqu\'un a essayé d\'ouvrir votre compte depuis un autre appareil (' + getDeviceLabel() + ') le ' + nowFR() + '. Votre session reste protégée.',
-        '',
-        'NOTIF'
-      );
-      errEl.style.display = 'block';
-      errEl.textContent = '⛔ Ce compte est déjà ouvert sur un autre appareil (' + (actSess.label || 'Autre appareil') + ' depuis ' + (actSess.at || '') + '). Une alerte de sécurité a été envoyée au titulaire.';
-      return;
-    }
-
     store[user.id].lastLogin = nowFR();
     store[user.id].activeSession = { deviceId: curDev, label: getDeviceLabel(), at: nowFR() };
     saveAuthStore(store);
@@ -1405,10 +1390,10 @@ function launchBackOffice(user) {
           h += '<div class="card" style="border-left:5px solid #D97706"><div class="row"><div class="grow"><div class="nm">' + esc(req.userName) + ' (' + esc(req.userId) + ')</div><div class="sub">' + esc(req.note) + ' · ' + esc(req.date) + '</div></div><button class="main wa-btn" style="width:auto;margin:0" data-apppwd="' + esc(req.id) + '" data-appuid="' + esc(req.userId) + '">🔄 Reset 12345</button></div></div>';
         });
       }
-      h += '<h2>🔐 Annuaire Comptes IT</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>ID</th><th>Nom</th><th>Statut</th><th>Session</th><th>MDP</th><th>Actions</th></tr></thead><tbody>'
+      h += '<h2>🔐 Annuaire Comptes IT</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>ID</th><th>Nom</th><th>Statut</th><th>Dernière connexion</th><th>MDP</th><th>Actions</th></tr></thead><tbody>'
         + EXCELLO.users.map(function(u) {
           var uSt = st[u.id] || { pass: '12345', active: true };
-          var sInfo = uSt.activeSession ? ('<span class="tag d-lim">' + esc(uSt.activeSession.label || 'Actif') + '</span>') : '<span class="sub">Hors ligne</span>';
+          var sInfo = uSt.activeSession ? ('<span class="tag d-ok">' + esc(uSt.activeSession.label || 'Actif') + '</span> <span class="sub">' + esc(uSt.lastLogin || '') + '</span>') : '<span class="sub">' + esc(uSt.lastLogin || 'Hors ligne') + '</span>';
           return '<tr><td><b>' + esc(u.id) + '</b></td><td>' + esc(u.name) + '</td>'
             + '<td><span class="tag ' + (uSt.active ? 'd-ok' : 'd-rup') + '">' + (uSt.active ? 'Actif' : 'Désactivé') + '</span></td>'
             + '<td>' + sInfo + '</td>'
