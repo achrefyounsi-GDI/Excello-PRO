@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
 <meta name="theme-color" content="#071E3D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EXCELLO PRO">
+<link rel="manifest" href="manifest.json">
 <title>EXCELLO PRO · ERP Terrain, Crédit & Pilotage Direction</title>
 <style>
 :root{
@@ -503,6 +508,12 @@ function pushNotification(recipients, category, title, body, refId, targetTab) {
     refId: refId || '', targetTab: targetTab || '', createdAt: nowFR(), readBy: {}
   });
   saveList(NOTIFS_KEY, list.slice(0, 200));
+  if (typeof window._showNativeNotification === 'function') {
+    var curSess = getSession();
+    if (curSess && uniq.indexOf(curSess.id) >= 0) {
+      window._showNativeNotification(title, body);
+    }
+  }
 }
 
 function getSupervisorsForRep(repId) {
@@ -1561,6 +1572,102 @@ boot();
 
   pullFromSheets();
   setInterval(pullFromSheets, 15000);
+})();
+
+// === PWA, NOTIFICATIONS NATIVES ANDROID & INSTALLATION .APK ===
+(function initPWAAndNotifications() {
+  var lastNotifId = localStorage.getItem('excello_last_native_ntf') || '';
+
+  window._showNativeNotification = function(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          reg.showNotification(title, {
+            body: body,
+            tag: 'excello-ntf-' + Date.now(),
+            vibrate: [180, 80, 180],
+            badge: 'manifest.json'
+          });
+        });
+      } else {
+        new Notification(title, { body: body });
+      }
+    } catch (e) { console.warn('Native notification error:', e); }
+  };
+
+  window.requestExcelloNotificationPermission = function() {
+    if (!('Notification' in window)) {
+      if (typeof showToast === 'function') showToast('Notifications non supportées sur ce navigateur.');
+      return;
+    }
+    Notification.requestPermission().then(function(perm) {
+      if (perm === 'granted') {
+        if (typeof showToast === 'function') showToast('🔔 Notifications mobiles activées !');
+        window._showNativeNotification('EXCELLO PRO', 'Les notifications en temps réel sont maintenant activées ✅');
+      } else {
+        if (typeof showToast === 'function') showToast('⚠️ Notifications refusées dans les paramètres.');
+      }
+    });
+  };
+
+  // Vérifie les nouvelles notifications reçues via Google Sheets
+  setInterval(function() {
+    try {
+      var sess = typeof getSession === 'function' ? getSession() : null;
+      if (!sess || !sess.id) return;
+      var list = JSON.parse(localStorage.getItem('excello_notifs_v8') || '[]');
+      var mine = list.filter(function(n) {
+        return (n.recipients || []).indexOf(sess.id) >= 0 && !(n.readBy || {})[sess.id];
+      });
+      if (mine.length > 0 && mine[0].id !== lastNotifId) {
+        lastNotifId = mine[0].id;
+        localStorage.setItem('excello_last_native_ntf', lastNotifId);
+        window._showNativeNotification(mine[0].title, mine[0].body);
+      }
+    } catch (e) {}
+  }, 5000);
+
+  // Enregistrement du Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function(err) {
+        console.warn('ServiceWorker non enregistré:', err);
+      });
+    });
+  }
+
+  // Bouton flottant discret pour installer l'app / activer les notifications sur mobile
+  var deferredPrompt = null;
+  var pwaBar = document.createElement('div');
+  pwaBar.id = 'pwaActionBar';
+  pwaBar.style.cssText = 'position:fixed;bottom:14px;left:14px;display:flex;gap:6px;z-index:990';
+  pwaBar.innerHTML =
+    '<button id="btnEnableNtf" style="background:#071E3D;color:#FFD166;border:1px solid #F5A623;padding:6px 10px;border-radius:99px;font:700 11px sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)">🔔 Activer Alertes</button>' +
+    '<button id="btnInstallPwa" style="display:none;background:#15803D;color:#fff;border:0;padding:6px 10px;border-radius:99px;font:700 11px sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)">📲 Installer l\'app</button>';
+  document.body.appendChild(pwaBar);
+
+  document.getElementById('btnEnableNtf').onclick = function() {
+    window.requestExcelloNotificationPermission();
+    this.style.display = 'none';
+  };
+  if ('Notification' in window && Notification.permission === 'granted') {
+    document.getElementById('btnEnableNtf').style.display = 'none';
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var btn = document.getElementById('btnInstallPwa');
+    if (btn) btn.style.display = 'inline-block';
+  });
+
+  document.getElementById('btnInstallPwa').onclick = function() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+    this.style.display = 'none';
+  };
 })();
 </script>
 </body>
