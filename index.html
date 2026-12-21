@@ -534,12 +534,34 @@ function resolveNotificationTab(rawTab, isRep) {
   return 'EXEC';
 }
 
-function getSupervisorsForRep(repId) {
+// === ROUTAGE HIÉRARCHIQUE STRICT & EN CASCADE PAR ZONE ===
+function getCDZForZone(zone) {
+  var cdz = EXCELLO.users.find(function(u) { return u.role === 'CDZ' && u.zone === zone; });
+  return cdz ? cdz.id : null;
+}
+function getDirectManagerForRep(repId) {
   var rep = EXCELLO.reps[repId];
-  var z = rep ? rep.zone : '';
-  var res = ['DG', 'DC', 'MCV'];
-  EXCELLO.users.forEach(function(u) { if (u.role === 'CDZ' && u.zone === z) res.push(u.id); });
-  return res;
+  var cdzId = rep ? getCDZForZone(rep.zone) : null;
+  return cdzId ? [cdzId] : ['MCV'];
+}
+function getNextEscalationRecipients(role, zone, amount) {
+  var cdzId = getCDZForZone(zone);
+  if (role === 'REP') {
+    // Le représentant envoie STRICTEMENT à son Chef de Zone (Niv. 4)
+    return cdzId ? [cdzId] : ['MCV'];
+  }
+  if (role === 'CDZ') {
+    // Après pré-validation du CDZ, escalade en cascade vers MCV / DC (et DG si > 1500 DT)
+    return amount > 1500 ? ['MCV', 'DC', 'DG'] : ['MCV', 'DC'];
+  }
+  if (role === 'MCV' || role === 'DC') {
+    return amount > 1500 ? ['DG'] : ['DG'];
+  }
+  return ['DG'];
+}
+function getSupervisorsForRep(repId) {
+  // Conservé en compatibilité : cible en priorité le CDZ de la zone uniquement
+  return getDirectManagerForRep(repId);
 }
 function getUserNotifications(userId) {
   return loadList(NOTIFS_KEY).filter(function(n) { return (n.recipients || []).indexOf(userId) >= 0; });
@@ -832,7 +854,7 @@ function openRejectCreditModal(cr, user, onDone) {
       target.rejectedBy = user.name;
       target.rejectedAt = nowFR();
       saveList(CREDITS_KEY, listC);
-      pushNotification([target.repId].concat(getSupervisorsForRep(target.repId)), 'CREDIT', '❌ Dérogation Refusée · ' + target.clientName, user.name + ' · Motif : ' + fullReason, target.id, 'cred');
+      pushNotification([target.repId].concat(getDirectManagerForRep(target.repId)), 'CREDIT', '❌ Dérogation Refusée · ' + target.clientName, user.name + ' · Motif : ' + fullReason, target.id, 'cred');
     }
     m.remove();
     showToast('❌ Refus enregistré avec motif !');
@@ -1145,7 +1167,7 @@ function launchRepApp(user) {
       + '<div class="day-banner"><div class="top"><span class="ttl">📅 Saisies Terrain du ' + fd(todayISO()) + '</span><button class="chip" id="goRep" style="padding:4px 10px;font-size:11px;background:#FFD166;color:#0A2E5C;border:0;min-height:28px">Envoyer Rapport →</button></div><div class="day-grid"><div class="day-cell"><b>' + ds.vis + '</b><span>Visites</span></div><div class="day-cell"><b>' + ds.cmd + '</b><span>Commandes</span></div><div class="day-cell"><b>+' + fm1(ds.kg) + ' kg</b><span>Vendu</span></div></div></div>'
       + '<h2>Priorités : plus gros reste à faire (kg)</h2>';
     byRest().slice(0, 8).forEach(function(c) { h += item(c); });
-    h += '<button class="main wa-btn" id="cp">📤 Transmettre mon rapport aux Responsables</button>' + foot();
+    h += '<button class="main wa-btn" id="cp">📤 Transmettre mon rapport au Chef de Zone</button>' + foot();
     app.innerHTML = h; bind();
     if (document.getElementById('goCredAlert')) document.getElementById('goCredAlert').onclick = function() { nav('cred'); };
     if (document.getElementById('goStockAlert')) document.getElementById('goStockAlert').onclick = function() { nav('stock'); };
@@ -1230,10 +1252,11 @@ function launchRepApp(user) {
     var myCredits = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; });
     var activeCount = myCredits.filter(function(cr) { return !cr.settled && cr.status !== 'REJECTED'; }).length;
     var settledCount = myCredits.filter(function(cr) { return cr.settled; }).length;
+    var cdzId = getCDZForZone(D.zone) || 'MCV';
     var h = '<h2>💳 Dérogations Crédit (5 Clients Autorisés)</h2>'
       + '<div class="kpis"><div class="kpi"><b>' + activeCount + '</b><span>En cours (non soldées)</span></div><div class="kpi"><b>' + settledCount + '</b><span>Soldées avec justificatif</span></div></div>'
       + '<div class="card"><div class="nm" style="margin-bottom:4px">➕ Nouvelle demande de dérogation</div>'
-      + '<div class="sub" style="margin-bottom:8px;color:#92400E">⚠️ Règle : un client ayant une dérogation en cours ne peut pas en recevoir une 2ème tant que la précédente n\'est pas soldée.</div>'
+      + '<div class="sub" style="margin-bottom:8px;color:#0E7C86">🔗 Circuit hiérarchique : votre demande est transmise d\'abord à votre Chef de Zone (<b>' + esc(cdzId) + '</b>), puis escaladée en cascade si le montant le nécessite.</div>'
       + '<label>Client autorisé</label><select id="crClient">'
       + eligClients.map(function(c){
           var actCr = getActiveCreditForClient(c[0]);
@@ -1242,7 +1265,7 @@ function launchRepApp(user) {
       + '<div class="err-box" id="crBlockErr"></div>'
       + '<div class="btn-grid"><div><label>Montant (DT)</label><input type="number" id="crAmount" value="650"></div><div><label>Mode prévu</label><select id="crMode"><option value="Chèque">Chèque</option><option value="Traite">Traite</option><option value="Versement bancaire">Versement bancaire</option><option value="Espèces">Espèces (compte société)</option></select></div></div>'
       + '<div class="btn-grid"><div><label>Date création</label><input type="date" id="crCreateDate" value="' + todayISO() + '"></div><div><label>Date échéance (max 21j)</label><input type="date" id="crDueDate" value="' + addDaysISO(todayISO(), 15) + '"></div></div>'
-      + '<button class="main" id="btnSubmitCredit">📨 Envoyer la demande</button></div>';
+      + '<button class="main" id="btnSubmitCredit">📨 Envoyer au Chef de Zone (' + esc(cdzId) + ')</button></div>';
     myCredits.forEach(function(cr) {
       var al = getCreditAlertStatus(cr);
       var cls = cr.settled ? ' settled' : ((al && al.type === 'OVERDUE') ? ' overdue' : '');
@@ -1320,8 +1343,9 @@ function launchRepApp(user) {
       var cliObj = D.c.find(function(x){ return x[0] === cid; }), listC = loadList(CREDITS_KEY), cidNew = 'CRD-' + Date.now();
       listC.unshift({ id:cidNew, repId:user.id, repName:D.rep, zone:D.zone, clientId:cid, clientName:cliObj?cliObj[1]:cid, amount:amt, payMode:mode, days:diffDaysISO(cDate,dDate), createdDateISO:cDate, dueDateISO:dDate, status:'PENDING', settled:false, approvals:[], createdAt:nowFR() });
       saveList(CREDITS_KEY, listC);
-      pushNotification(getSupervisorsForRep(user.id), 'CREDIT', '💳 Nouvelle dérogation (' + fm(amt) + ' DT)', D.rep + ' · ' + (cliObj?cliObj[1]:cid), cidNew, 'CREDIT');
-      showToast('📨 Demande envoyée !'); credv();
+      // Notification hiérarchique stricte : uniquement le Chef de Zone de cette zone
+      pushNotification(getDirectManagerForRep(user.id), 'CREDIT', '💳 Nouvelle dérogation (' + fm(amt) + ' DT) · Zone ' + D.zone, D.rep + ' · ' + (cliObj?cliObj[1]:cid), cidNew, 'CREDIT');
+      showToast('📨 Demande transmise à votre Chef de Zone !'); credv();
     };
     var stBtns = app.querySelectorAll('[data-settlecr]');
     for (var i = 0; i < stBtns.length; i++) stBtns[i].onclick = function() {
@@ -1336,7 +1360,8 @@ function launchRepApp(user) {
         cr.settled = true;
         cr.settlement = { mode: pMode, ref: refVal, photo: pData, at: nowFR(), by: D.rep };
         saveList(CREDITS_KEY, listC);
-        pushNotification(getSupervisorsForRep(user.id), 'CREDIT', '✅ Règlement encaissé · ' + cr.clientName, fm(cr.amount) + ' DT · ' + pMode + ' N° ' + refVal, cr.id, 'CREDIT');
+        // Notification hiérarchique stricte : uniquement le Chef de Zone
+        pushNotification(getDirectManagerForRep(user.id), 'CREDIT', '✅ Règlement encaissé · ' + cr.clientName, fm(cr.amount) + ' DT · ' + pMode + ' N° ' + refVal, cr.id, 'CREDIT');
         showToast('✅ Dérogation soldée avec justificatif !');
         credv();
       }
@@ -1351,9 +1376,9 @@ function launchRepApp(user) {
   function misv() {
     var ms = getMyMissions();
     var h = '<h2>🎯 Mes Missions (' + ms.length + ')</h2>' + (ms.length ? ms.map(function(m){
-      var myPr = (m.progressByUser||{})[user.id] || { pct:0, stage:'Reçue', note:'' };
-      return '<div class="card mission-card' + (myPr.pct >= 100 ? ' done' : '') + '"><div class="nm">' + esc(m.title) + '</div><div class="sub">Par ' + esc(m.fromName) + ' · ' + myPr.pct + '%</div><div class="bar" style="margin:6px 0"><i style="width:' + myPr.pct + '%"></i></div>'
-        + '<select id="mpct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p){ return '<option value="' + p + '"' + (myPr.pct==p?' selected':'') + '>' + p + '%</option>'; }).join('') + '</select>'
+      var myP = (m.progressByUser||{})[user.id] || { pct:0, stage:'Reçue', note:'' };
+      return '<div class="card mission-card' + (myP.pct >= 100 ? ' done' : '') + '"><div class="nm">' + esc(m.title) + '</div><div class="sub">Par ' + esc(m.fromName) + ' · ' + myP.pct + '%</div><div class="bar" style="margin:6px 0"><i style="width:' + myP.pct + '%"></i></div>'
+        + '<select id="mpct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p){ return '<option value="' + p + '"' + (myP.pct==p?' selected':'') + '>' + p + '%</option>'; }).join('') + '</select>'
         + '<button class="main" data-msave="' + esc(m.id) + '">Mettre à jour</button></div>';
     }).join('') : '<div class="empty">Aucune mission.</div>');
     app.innerHTML = h + foot();
@@ -1365,7 +1390,8 @@ function launchRepApp(user) {
         mObj.progressByUser = mObj.progressByUser || {};
         mObj.progressByUser[user.id] = { pct:pct, stage:pct==100?'Clôturée':pct+'%', updatedAt:nowFR() };
         saveList(MISSIONS_KEY, all);
-        pushNotification([mObj.fromId], 'MISSION', '🎯 Avancement mission · ' + D.rep, mObj.title + ' → ' + pct + '%', mObj.id, 'MISSIONS');
+        // Notifie uniquement l'émetteur de la mission et le CDZ de la zone
+        pushNotification([mObj.fromId].concat(getDirectManagerForRep(user.id)), 'MISSION', '🎯 Avancement mission · ' + D.rep, mObj.title + ' → ' + pct + '%', mObj.id, 'MISSIONS');
         updBadges(); showToast('Avancement mis à jour'); misv();
       }
     };
@@ -1381,20 +1407,21 @@ function launchRepApp(user) {
     var uBtns = app.querySelectorAll('[data-urgstk]');
     for (var i = 0; i < uBtns.length; i++) uBtns[i].onclick = function() {
       var code = this.getAttribute('data-urgstk');
-      pushNotification(['GES','DG','DC','MCV'], 'STOCK', '🚨 Urgence réapprovisionnement · ' + D.depot, D.rep + ' signale un stock critique sur ' + code, '', 'STOCK');
-      showToast('🚨 Alerte stock envoyée à la Direction & Gestionnaire !');
+      // Alerte stock ciblée : Gestionnaire + Chef de Zone de cette zone
+      pushNotification(['GES'].concat(getDirectManagerForRep(user.id)), 'STOCK', '🚨 Urgence réapprovisionnement · ' + D.depot, D.rep + ' signale un stock critique sur ' + code, '', 'STOCK');
+      showToast('🚨 Alerte stock transmise au Gestionnaire et à votre Chef de Zone !');
     };
   }
   function famv() {
     app.innerHTML = '<h2>Suivi Multi-Mois · 10 Familles</h2>' + EXCELLO.families.map(function(f){ var val = D.q.kg[f.code]||0, obj = D.q.okg[f.code]||1, pct = pctR(val,obj); return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(f.label) + '</div><div class="sub">' + fm1(val) + ' / ' + fm1(obj) + ' kg</div></div><span class="tag d-ok">' + pct + '%</span></div><div class="bar" style="margin-top:6px"><i style="width:' + Math.min(100,pct) + '%"></i></div></div>'; }).join('') + foot();
   }
   function repv() {
-    var ds = dayStats(repDate);
+    var ds = dayStats(repDate), cdzId = getCDZForZone(D.zone) || 'MCV';
     var txt = '📊 RAPPORT EXCELLO PRO\n' + D.rep + ' (' + D.zone + ') · ' + fd(repDate) + '\nVisites : ' + ds.vis + ' | Commandes : ' + ds.cmd + ' | +' + fm1(ds.kg) + ' kg\n'
       + ds.rows.map(function(r){ return '• ' + r.c[1] + ' : ' + fm1(r.w) + ' kg (' + (r.z.s||'') + ')'; }).join('\n');
     app.innerHTML = '<h2>Transmission Rapport</h2><div class="card"><div class="report-box">' + esc(txt) + '</div>'
       + '<div class="btn-grid"><button class="main sec-btn" id="bCopyRep">📋 Copier</button><button class="main wa-btn" id="bWaRep">💬 Partager WhatsApp</button></div>'
-      + '<button class="main" id="bSendSite">🚀 Envoyer sur EXCELLO PRO</button></div>' + foot();
+      + '<button class="main" id="bSendSite">🚀 Transmettre au Chef de Zone (' + esc(cdzId) + ')</button></div>' + foot();
     document.getElementById('bCopyRep').onclick = function() {
       var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); showToast('📋 Rapport copié !'); } catch(e) {} ta.remove();
@@ -1404,8 +1431,9 @@ function launchRepApp(user) {
       var listR = loadList(REPORTS_KEY), rIdNew = 'REP-' + Date.now();
       listR.unshift({ id:rIdNew, repId:user.id, repName:D.rep, zone:D.zone, depot:D.depot, dateFR:fd(repDate), sentAt:nowFR(), visites:ds.vis, commandes:ds.cmd, kgJour:ds.kg, text:txt, readBy:{}, directives:[] });
       saveList(REPORTS_KEY, listR);
-      pushNotification(getSupervisorsForRep(user.id), 'RAPPORT', '📊 Nouveau rapport · ' + D.rep, ds.vis + ' visites, +' + fm1(ds.kg) + ' kg', rIdNew, 'REPORTS');
-      showToast('🚀 Rapport transmis !');
+      // Notification hiérarchique stricte : uniquement le Chef de Zone
+      pushNotification(getDirectManagerForRep(user.id), 'RAPPORT', '📊 Nouveau rapport · ' + D.rep, ds.vis + ' visites, +' + fm1(ds.kg) + ' kg', rIdNew, 'REPORTS');
+      showToast('🚀 Rapport transmis à votre Chef de Zone (' + cdzId + ') !');
     };
   }
   updBadges(); render();
@@ -1574,7 +1602,7 @@ function launchBackOffice(user) {
         pendList.forEach(function(cr) {
           var canApp = canRoleApproveAmount(user.role, Number(cr.amount));
           h += '<div class="card credit-card"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + ' · ' + esc(cr.repName) + '</div><div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch : <b>' + fd(cr.dueDateISO) + '</b> · Requis : <b>' + esc(getCreditRequiredLevelLabel(Number(cr.amount))) + '</b></div></div>' + getCreditStatusBadge(cr) + '</div>'
-            + '<div class="action-dock-bar"><button class="main danger-btn" data-crrej="' + esc(cr.id) + '">❌ Refuser</button><button class="main wa-btn" data-crapp="' + esc(cr.id) + '">' + (canApp ? '✅ Accepter & Valider' : '👍 Pré-valider') + '</button></div></div>';
+            + '<div class="action-dock-bar"><button class="main danger-btn" data-crrej="' + esc(cr.id) + '">❌ Refuser</button><button class="main wa-btn" data-crapp="' + esc(cr.id) + '">' + (canApp ? '✅ Accepter & Valider' : '👍 Pré-valider & Escalader') + '</button></div></div>';
         });
       }
       h += '<h2>📋 Tableau détaillé des dérogations (' + esc(user.role) + ' · ' + esc(user.zone) + ')</h2>'
@@ -1674,9 +1702,22 @@ function launchBackOffice(user) {
     var crApps = root.querySelectorAll('[data-crapp]');
     for (var i = 0; i < crApps.length; i++) crApps[i].onclick = function() {
       var crid = this.getAttribute('data-crapp'), listC = loadList(CREDITS_KEY), cr = listC.find(function(x){ return x.id === crid; });
-      if (!cr) return; cr.status = canRoleApproveAmount(user.role, Number(cr.amount)) ? 'APPROVED' : 'PENDING_MCV'; saveList(CREDITS_KEY, listC);
-      pushNotification([cr.repId].concat(getSupervisorsForRep(cr.repId)), 'CREDIT', '✅ Dérogation ' + (cr.status === 'APPROVED' ? 'Validée' : 'Pré-validée'), user.name + ' · ' + cr.clientName, cr.id, 'cred');
-      showToast('✅ Enregistré et notifié !'); renderBO();
+      if (!cr) return;
+      var canApp = canRoleApproveAmount(user.role, Number(cr.amount));
+      cr.status = canApp ? 'APPROVED' : 'PENDING_MCV';
+      cr.approvals = cr.approvals || [];
+      cr.approvals.push({ byId: user.id, byName: user.name, role: user.role, level: user.level, at: nowFR() });
+      saveList(CREDITS_KEY, listC);
+      if (canApp) {
+        // Validation finale : notifie le représentant et son Chef de Zone
+        pushNotification([cr.repId].concat(getDirectManagerForRep(cr.repId)), 'CREDIT', '✅ Dérogation Validée (' + fm(cr.amount) + ' DT)', user.name + ' · ' + cr.clientName, cr.id, 'cred');
+      } else {
+        // Escalade en cascade : notifie le niveau supérieur requis + le représentant
+        var nextTargets = getNextEscalationRecipients(user.role, cr.zone, Number(cr.amount));
+        pushNotification(nextTargets, 'CREDIT', '🔼 Escalade Dérogation (' + fm(cr.amount) + ' DT) · Zone ' + cr.zone, 'Pré-validée par ' + user.name + ' · ' + cr.clientName, cr.id, 'CREDIT');
+        pushNotification([cr.repId], 'CREDIT', '👍 Dérogation Pré-validée par ' + user.name, 'Transmise au niveau supérieur pour validation finale · ' + cr.clientName, cr.id, 'cred');
+      }
+      showToast(canApp ? '✅ Validation finale enregistrée !' : '🔼 Pré-validée & escaladée au niveau supérieur !'); renderBO();
     };
     var crRejs = root.querySelectorAll('[data-crrej]');
     for (var i = 0; i < crRejs.length; i++) crRejs[i].onclick = function() {
