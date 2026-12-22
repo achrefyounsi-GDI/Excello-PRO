@@ -155,6 +155,14 @@ nav.mob-dock button.on span.ico{transform:scale(1.14)}
 .prime-cell b{display:block;font:800 14.5px inherit;color:#FDE047}
 .prime-cell span{font-size:10px;color:#E0E7FF}
 
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+.tier-card{border-radius:14px;padding:10px 12px;border:1px solid var(--ln);background:#fff;text-align:center}
+.tier-bronze{border-top:4px solid #B45309;background:linear-gradient(180deg,#FFFBEB,#FFFFFF)}
+.tier-silver{border-top:4px solid #64748B;background:linear-gradient(180deg,#F8FAFC,#FFFFFF)}
+.tier-gold{border-top:4px solid #F59E0B;background:linear-gradient(180deg,#FEFCE8,#FFFFFF)}
+.tier-exec{border-top:4px solid #0E7C86;background:linear-gradient(180deg,#F0FDFA,#FFFFFF)}
+.tier-pill{display:inline-block;padding:2px 8px;border-radius:99px;font:800 10.5px sans-serif}
+
 .day-banner{background:linear-gradient(135deg,#0E7C86 0%,#0F766E 100%);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px;border-left:5px solid var(--gold)}
 .day-banner .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .day-banner .ttl{font:800 12px sans-serif;text-transform:uppercase;color:#FEF08A}
@@ -171,6 +179,12 @@ input[type=search]{background:#fff;color:var(--tx);font-weight:400;margin-bottom
 .chip.qbtn{background:#F0FDFA;border-color:#99F6E4;color:#0F766E}
 
 .pdv-badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE;margin-right:4px}
+.score-pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;margin-right:4px}
+.score-ok{background:#DCFCE7;color:#166534;border:1px solid #86EFAC}
+.score-warn{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}
+.score-bad{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
+.due-alert-banner{background:linear-gradient(135deg,#991B1B 0%,#DC2626 100%);color:#fff;border-radius:16px;padding:12px 15px;margin-bottom:12px;border-left:5px solid #FFD166;box-shadow:0 10px 24px -6px rgba(220,38,38,.4)}
+
 .row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
 .nm{font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{font-size:12px;color:var(--mut)}
@@ -200,7 +214,7 @@ h2{font:800 16px inherit;color:var(--navy);margin:15px 0 8px;padding-left:10px;b
 .notif-item.cat-MISSION{border-left-color:#0E7C86}
 .notif-item.cat-RAPPORT{border-left-color:#15803D}
 .mission-card{border-left:5px solid #D97706;background:linear-gradient(180deg,#FFFDF7,#FFFFFF)}
-.mission-card.done{border-left-color:#16A34A;opacity:.92}
+.mission-card.done{border-left-color:#16A34A;opacity:.95}
 .credit-card{border-left:5px solid #7C3AED;background:linear-gradient(180deg,#FAF5FF,#FFFFFF)}
 .credit-card.overdue{border-left-color:#DC2626;background:linear-gradient(180deg,#FEF2F2,#FFFFFF)}
 .credit-card.settled{border-left-color:#16A34A;background:linear-gradient(180deg,#F0FDF4,#FFFFFF)}
@@ -398,6 +412,7 @@ var MISSIONS_KEY   = 'excello_missions_v8';
 var PWD_REQ_KEY    = 'excello_pwd_req_v8';
 var STOCK_REQ_KEY  = 'excello_stock_req_v8';
 var STOCK_ADJ_KEY  = 'excello_stock_adj_v8';
+var STOCK_TRF_KEY  = 'excello_stock_trf_v8';
 var CREDITS_KEY    = 'excello_credits_v8';
 var CREDIT_ELIG_K  = 'excello_credit_elig_v8';
 var NOTIFS_KEY     = 'excello_notifs_v8';
@@ -472,6 +487,15 @@ function savePrimeWeights(resp, mis, spd) {
   var obj = { resp: Number(resp), mis: Number(mis), spd: Number(spd) };
   localStorage.setItem(PRIME_W_KEY, JSON.stringify(obj));
   if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(PRIME_W_KEY, obj);
+}
+
+// === NOUVEAU : PALIERS DE PRIME MOTIVANTS ===
+function getPrimeTier(score) {
+  if (score >= 95) return { code: 'EXEC', label: '🏆 Excellence', badge: 'd-ok', bonusPct: 120, msg: 'Bonus +20% débloqué !' };
+  if (score >= 85) return { code: 'GOLD', label: '🥇 Or', badge: 'd-ok', bonusPct: 100, msg: 'Objectif 100% sécurisé' };
+  if (score >= 70) return { code: 'SILVER', label: '🥈 Argent', badge: 'd-lim', bonusPct: 80, msg: 'Encore ' + (85 - score) + '% pour le palier Or' };
+  if (score >= 50) return { code: 'BRONZE', label: '🥉 Bronze', badge: 'd-lim', bonusPct: 50, msg: 'Continuez l’effort vers Argent (70%)' };
+  return { code: 'INIT', label: '⚪ En cours', badge: 'd-ns', bonusPct: 0, msg: 'Atteignez 50% pour débloquer Bronze' };
 }
 
 function getDeviceId() {
@@ -558,9 +582,6 @@ function getNextEscalationRecipients(role, zone, amount) {
   }
   return ['DG'];
 }
-function getSupervisorsForRep(repId) {
-  return getDirectManagerForRep(repId);
-}
 function getUserNotifications(userId) {
   return loadList(NOTIFS_KEY).filter(function(n) { return (n.recipients || []).indexOf(userId) >= 0; });
 }
@@ -585,11 +606,46 @@ function canRoleApproveAmount(role, amount) {
 function getCreditAlertStatus(cr) {
   if (cr.status !== 'APPROVED' || cr.settled) return null;
   var diff = diffDaysISO(todayISO(), cr.dueDateISO);
-  if (diff < 0) return { type: 'OVERDUE', days: Math.abs(diff), label: '⚠️ Échéance dépassée de ' + Math.abs(diff) + ' j' };
+  if (diff < 0) return { type: 'OVERDUE', days: Math.abs(diff), label: '⚠️ Retard ' + Math.abs(diff) + ' j' };
   if (diff === 0) return { type: 'TODAY', days: 0, label: '🚨 Échéance AUJOURD\'HUI' };
-  if (diff === 1) return { type: 'J_MINUS_1', days: 1, label: '⏰ Alerte J-1 · Échéance demain' };
+  if (diff === 1) return { type: 'J_MINUS_1', days: 1, label: '⏰ Alerte J-1 · Demain' };
+  if (diff <= 3) return { type: 'J_MINUS_3', days: diff, label: '⏰ Alerte J-' + diff + ' · Imminent' };
   return { type: 'UPCOMING', days: diff, label: '📅 Échéance dans ' + diff + ' j' };
 }
+function getClientCreditScore(clientId) {
+  var hist = loadList(CREDITS_KEY).filter(function(cr) { return cr.clientId === clientId; });
+  if (hist.length === 0) return { label: '🟢 Nouveau / Sain', cls: 'score-ok' };
+  var hasOverdue = hist.some(function(cr) {
+    if (cr.status === 'APPROVED' && !cr.settled && diffDaysISO(todayISO(), cr.dueDateISO) < 0) return true;
+    return false;
+  });
+  var rejectedCnt = hist.filter(function(cr) { return cr.status === 'REJECTED'; }).length;
+  var activeCnt = hist.filter(function(cr) { return !cr.settled && cr.status !== 'REJECTED'; }).length;
+  if (hasOverdue || rejectedCnt >= 2) return { label: '🔴 À risque', cls: 'score-bad' };
+  if (rejectedCnt === 1 || activeCnt > 0) return { label: '🟠 En cours / Suivi', cls: 'score-warn' };
+  return { label: '🟢 Payeur fiable', cls: 'score-ok' };
+}
+function printBordereauRemise(creditsList, titleLabel) {
+  var settled = (creditsList || []).filter(function(cr) { return cr.settled && cr.settlement; });
+  var totalAmt = settled.reduce(function(s, cr) { return s + Number(cr.amount || 0); }, 0);
+  var w = window.open('', '_blank');
+  if (!w) { showToast('⚠️ Autorisez les pop-ups pour imprimer le bordereau.'); return; }
+  var rows = settled.map(function(cr) {
+    return '<tr><td>' + esc(cr.id) + '</td><td>' + esc(cr.repName) + '</td><td>' + esc(cr.clientName) + '</td><td>'
+      + esc(cr.settlement.mode || cr.payMode) + '</td><td><b>' + esc(cr.settlement.ref || '—') + '</b></td>'
+      + '<td>' + esc(cr.settlement.at || '') + '</td><td style="text-align:right"><b>' + fm(cr.amount) + ' DT</b></td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:18px">Aucun règlement encaissé à remettre.</td></tr>';
+  w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Bordereau de remise - EXCELLO PRO</title>'
+    + '<style>body{font-family:Arial,sans-serif;padding:24px;color:#0F172A}h1{color:#071E3D;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th{background:#071E3D;color:#fff;padding:8px;text-align:left}td{border:1px solid #CBD5E1;padding:8px}.tot{margin-top:14px;text-align:right;font-size:16px;font-weight:bold;color:#071E3D}.btn{margin-top:18px;padding:10px 18px;background:#071E3D;color:#fff;border:0;border-radius:8px;cursor:pointer}@media print{.btn{display:none}}</style></head><body>'
+    + '<h1>GIAS DISTRIBUTION · Bordereau de Remise Encaissements</h1>'
+    + '<div>Périmètre : <b>' + esc(titleLabel) + '</b> · Édité le ' + esc(nowFR()) + '</div>'
+    + '<table><thead><tr><th>Réf.</th><th>Représentant</th><th>Client</th><th>Mode</th><th>N° Chèque / Traite / Reçu</th><th>Date encaiss.</th><th style="text-align:right">Montant</th></tr></thead><tbody>'
+    + rows + '</tbody></table>'
+    + '<div class="tot">Total remis : ' + fm(totalAmt) + ' DT (' + settled.length + ' règlement(s))</div>'
+    + '<button class="btn" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button></body></html>');
+  w.document.close();
+}
+
 function getActiveCreditForClient(clientId) {
   return loadList(CREDITS_KEY).find(function(cr) {
     return cr.clientId === clientId && !cr.settled && cr.status !== 'REJECTED';
@@ -652,9 +708,10 @@ function renderCreditsDetailTable(creditsList, showRepCol) {
   var h = '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr>'
     + '<th>Réf.</th>'
     + (showRepCol ? '<th>Représentant / Zone</th>' : '')
-    + '<th>Client</th><th>Montant</th><th>Mode & Échéance</th><th>Niveau Req.</th><th>Statut</th><th>Justificatif Paiement</th></tr></thead><tbody>';
+    + '<th>Client & Score</th><th>Montant</th><th>Mode & Échéance</th><th>Niveau Req.</th><th>Statut</th><th>Justificatif Paiement</th></tr></thead><tbody>';
   creditsList.forEach(function(cr) {
     var al = getCreditAlertStatus(cr);
+    var sc = getClientCreditScore(cr.clientId);
     var payHtml = '—';
     if (cr.settled && cr.settlement) {
       payHtml = '<div><b>' + esc(cr.settlement.mode || cr.payMode) + '</b></div>'
@@ -665,7 +722,7 @@ function renderCreditsDetailTable(creditsList, showRepCol) {
     }
     h += '<tr><td><b>' + esc(cr.id) + '</b><div class="sub">' + esc(fd(cr.createdDateISO)) + '</div></td>'
       + (showRepCol ? '<td><b>' + esc(cr.repName) + '</b><div class="sub">' + esc(cr.zone) + '</div></td>' : '')
-      + '<td><b>' + esc(cr.clientName) + '</b><div class="sub">' + esc(cr.clientId) + '</div></td>'
+      + '<td><b>' + esc(cr.clientName) + '</b><div style="margin-top:2px"><span class="score-pill ' + sc.cls + '">' + sc.label + '</span> <span class="sub">' + esc(cr.clientId) + '</span></div></td>'
       + '<td><b>' + fm(cr.amount) + ' DT</b></td>'
       + '<td>' + esc(cr.payMode) + '<div class="sub">Éch: ' + fd(cr.dueDateISO) + '</div>' + (al ? '<div class="sub" style="color:' + (al.type === 'OVERDUE' || al.type === 'TODAY' ? '#DC2626' : '#B45309') + ';font-weight:700">' + esc(al.label) + '</div>' : '') + '</td>'
       + '<td><span class="tag d-ns">' + esc(getCreditRequiredLevelLabel(Number(cr.amount))) + '</span></td>'
@@ -695,7 +752,7 @@ function seedInitialData() {
 
   if (!localStorage.getItem(MISSIONS_KEY)) {
     saveList(MISSIONS_KEY, [
-      { id: 'MIS-101', fromId: 'NORD', fromName: 'Chef de Zone NORD (Niveau 4)', fromLevel: 4, targetType: 'ZONE', targetValue: 'NORD', category: 'Focus Famille en retard', family: 'Miel', priority: 'Urgente', title: 'Accélération sur la famille Miel (Objectif semaine)', desc: 'Priorité sur la famille Miel auprès des Supérettes et Épiceries Fines de la zone Nord.', createdAt: '15/12/2026 08:30', progressByUser: { 'RVD006': { pct: 75, stage: 'Relance clients', pdvCount: 6, kgDone: 18.0, note: '6 PDV livrés sur La Marsa', updatedAt: '16/12/2026 10:15' } } },
+      { id: 'MIS-101', fromId: 'NORD', fromName: 'Chef de Zone NORD (Niveau 4)', fromLevel: 4, targetType: 'ZONE', targetValue: 'NORD', category: 'Focus Famille en retard', family: 'Miel', priority: 'Urgente', title: 'Accélération sur la famille Miel (Objectif semaine)', desc: 'Priorité sur la famille Miel auprès des Supérettes et Épiceries Fines de la zone Nord.', createdAt: '15/12/2026 08:30', progressByUser: { 'RVD006': { pct: 75, stage: 'Relance clients', pdvCount: 6, kgDone: 18.0, pdvName: 'Supérette La Marsa Express', feedback: 'Bon accueil sur le pot 250g, demande d’affichage prix.', note: '6 PDV livrés sur La Marsa', updatedAt: '16/12/2026 10:15' } } },
       { id: 'MIS-102', fromId: 'DG', fromName: 'Directeur Général (Niveau 1)', fromLevel: 1, targetType: 'LEVEL', targetValue: '4', category: 'Accélération de rythme', family: 'Chocolat', priority: 'Urgente', title: 'Plan d\'action régional Q4 · Famille Chocolat & Biscuit', desc: 'Mobiliser les équipes terrain de chaque zone pour sécuriser l\'atterrissage de fin d\'année.', createdAt: '15/12/2026 09:00', progressByUser: {} }
     ]);
   }
@@ -772,9 +829,19 @@ function computeUserPrime(targetUser) {
     speedPct = zCreds.length > 0 ? Math.round((treatedCreds / zCreds.length) * 100) : 90;
   }
   var score = Math.min(100, Math.max(0, Math.round((activityPct * w.resp + missionPct * w.mis + speedPct * w.spd) / 100)));
-  return { user: targetUser, responsePct: activityPct, missionPct: missionPct, speedPct: speedPct, score: score, amount: Math.round((score / 100) * maxPrime * 10) / 10, maxPrime: maxPrime, weights: w };
+  var tier = getPrimeTier(score);
+  var amount = Math.round((tier.bonusPct / 100) * maxPrime * 10) / 10;
+  return { user: targetUser, responsePct: activityPct, missionPct: missionPct, speedPct: speedPct, score: score, tier: tier, amount: amount, maxPrime: maxPrime, weights: w };
 }
 
+function estimateDaysUntilOutOfStock(repId, famCode, currentCtn) {
+  if (currentCtn <= 0) return 0;
+  var r = EXCELLO.reps[repId];
+  var fInfo = FAM_MAP[famCode] || { kg_per_ctn: 1 };
+  var monthlyKg = (r && r.q && r.q.kg && r.q.kg[famCode]) ? Number(r.q.kg[famCode]) : 30;
+  var dailyCtn = Math.max(0.4, (monthlyKg / 26) / (fInfo.kg_per_ctn || 1));
+  return Math.max(1, Math.round(currentCtn / dailyCtn));
+}
 function getEffectiveStockForRep(repId) {
   var r = EXCELLO.reps[repId];
   if (!r) return [];
@@ -784,7 +851,8 @@ function getEffectiveStockForRep(repId) {
     var key = r.depot + '::' + item.code;
     var ctn = Math.max(0, Math.round((item.ctn + Number(adj[key] || 0)) * 10) / 10);
     var fInfo = FAM_MAP[item.code] || { kg_per_ctn: 1 };
-    return { code: item.code, label: item.label, ctn: ctn, kg: Math.round(ctn * fInfo.kg_per_ctn * 10) / 10, status: ctn >= 20 ? 'En stock' : (ctn > 0 ? 'Stock faible' : 'Rupture') };
+    var daysLeft = estimateDaysUntilOutOfStock(repId, item.code, ctn);
+    return { code: item.code, label: item.label, ctn: ctn, kg: Math.round(ctn * fInfo.kg_per_ctn * 10) / 10, daysLeft: daysLeft, status: ctn >= 20 ? 'En stock' : (ctn > 0 ? 'Stock faible' : 'Rupture') };
   });
 }
 function getStockAlertsForUser(user) {
@@ -795,7 +863,7 @@ function getStockAlertsForUser(user) {
     getEffectiveStockForRep(r.rep_id).forEach(function(st) {
       if (st.ctn < 20) {
         var key = r.depot + '::' + st.code;
-        if (!seen[key]) { seen[key] = true; alerts.push({ depot: r.depot, zone: r.zone, repId: r.rep_id, code: st.code, label: st.label, ctn: st.ctn, kg: st.kg, severity: st.ctn <= 0 ? 'RUPTURE' : 'FAIBLE' }); }
+        if (!seen[key]) { seen[key] = true; alerts.push({ depot: r.depot, zone: r.zone, repId: r.rep_id, code: st.code, label: st.label, ctn: st.ctn, kg: st.kg, daysLeft: st.daysLeft, severity: st.ctn <= 0 ? 'RUPTURE' : 'FAIBLE' }); }
       }
     });
   });
@@ -1140,7 +1208,8 @@ function launchRepApp(user) {
   function item(c) {
     var w = terrainKg(c[0]), st = stat(c), pctC = c[5] > 0 ? pctR(got(c), c[5]) : 0, badge = w > 0 ? '<span class="tag d-ok">+' + fm1(w) + ' kg</span> ' : '';
     var pdvTag = c[8] ? '<span class="pdv-badge">' + esc(c[8]) + '</span>' : '';
-    var crTag = (getCreditEligibleMap()[user.id] || []).indexOf(c[0]) >= 0 ? '<span class="tag" style="background:#F3E8FF;color:#6B21A8">💳 Crédit Autorisé</span> ' : '';
+    var sc = getClientCreditScore(c[0]);
+    var crTag = (getCreditEligibleMap()[user.id] || []).indexOf(c[0]) >= 0 ? '<span class="score-pill ' + sc.cls + '">' + sc.label + '</span> ' : '';
     return '<div class="card" data-c="' + esc(c[0]) + '" style="cursor:pointer"><div class="row"><span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span><div class="grow"><div class="nm">' + esc(c[1]) + '</div><div class="sub" style="margin-top:2px">' + pdvTag + crTag + badge + esc(c[2]) + ' · ' + esc(st) + ' (' + pctC + ' %)</div></div><div class="obj">' + fm1(rest(c)) + '<div class="sub" style="font-weight:400">kg à faire</div></div></div></div>';
   }
   function bind() { var e = app.querySelectorAll('[data-c]'); for (var i = 0; i < e.length; i++) e[i].onclick = function() { cur = this.getAttribute('data-c'); render(); window.scrollTo(0, 0); }; }
@@ -1154,10 +1223,16 @@ function launchRepApp(user) {
     var openMis = getMyMissions().filter(function(m) { var pr = (m.progressByUser || {})[user.id]; return !pr || Number(pr.pct) < 100; }).length;
     var stAlerts = getStockAlertsForUser(user);
     var dueAlerts = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; }).filter(function(cr) { var al = getCreditAlertStatus(cr); return al && al.type !== 'UPCOMING'; });
-    var h = '<div class="prime-banner"><div class="row"><div class="grow"><div style="font:800 11.5px sans-serif;letter-spacing:.6px;color:#FDE047;text-transform:uppercase">🏆 Ma Prime Performance & Assiduité</div><div class="sub" style="color:#E0E7FF;margin-top:2px">Barème Direction : <b>' + fm(prime.maxPrime) + ' DT</b> pour 100 %</div></div><div style="text-align:right"><b style="font:900 20px inherit;color:#FDE047">' + fm1(prime.amount) + ' DT</b><div class="sub" style="color:#C7D2FE">Score : <b>' + prime.score + ' %</b></div></div></div><div class="prime-grid"><div class="prime-cell"><b>' + prime.responsePct + ' %</b><span>Taux Réponse (' + prime.weights.resp + '%)</span></div><div class="prime-cell"><b>' + prime.missionPct + ' %</b><span>Clôture Missions (' + prime.weights.mis + '%)</span></div><div class="prime-cell"><b>' + prime.speedPct + ' %</b><span>Rapidité (' + prime.weights.spd + '%)</span></div></div></div>';
-    if (dueAlerts.length > 0) h += '<div class="card" style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border-left:5px solid #DC2626;cursor:pointer" id="goCredAlert"><div class="row"><div class="grow"><div class="nm" style="color:#991B1B">💳 ' + dueAlerts.length + ' Alerte(s) Échéance Recouvrement</div><div class="sub" style="color:#7F1D1D">Enregistrez le règlement</div></div><span class="tag d-rup">Régler →</span></div></div>';
-    if (stAlerts.length > 0) h += '<div class="card" style="background:linear-gradient(135deg,#FEF2F2,#FFF1F2);border-left:5px solid #DC2626;cursor:pointer" id="goStockAlert"><div class="row"><div class="grow"><div class="nm" style="color:#991B1B">🚨 ' + stAlerts.length + ' Alerte(s) Stock · ' + esc(D.depot) + '</div><div class="sub" style="color:#7F1D1D">' + stAlerts.map(function(a) { return a.label + ' (' + fm1(a.ctn) + ' ctn)'; }).join(' · ') + '</div></div><span class="tag d-rup">Voir →</span></div></div>';
-    if (openMis > 0) h += '<div class="card" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-left:5px solid #D97706;cursor:pointer" id="goMisBanner"><div class="row"><div class="grow"><div class="nm" style="color:#78350F">🎯 ' + openMis + ' Mission(s) en cours</div><div class="sub" style="color:#92400E">Mettez à jour votre avancement</div></div><span class="tag d-lim">Mettre à jour →</span></div></div>';
+    var h = '';
+    if (dueAlerts.length > 0) {
+      h += '<div class="due-alert-banner" style="cursor:pointer" id="goCredAlert"><div class="row"><div class="grow">'
+        + '<div style="font:800 13px sans-serif">🚨 ALERTE ÉCHÉANCE RECOUVREMENT (' + dueAlerts.length + ')</div>'
+        + '<div style="font-size:12px;opacity:.95;margin-top:2px">' + dueAlerts.map(function(d){ return esc(d.clientName) + ' (' + fm(d.amount) + ' DT · ' + fd(d.dueDateISO) + ')'; }).join(' · ') + '</div>'
+        + '</div><span style="background:#FFD166;color:#071E3D;padding:4px 10px;border-radius:99px;font:800 11px sans-serif">Régler →</span></div></div>';
+    }
+    h += '<div class="prime-banner"><div class="row"><div class="grow"><div style="font:800 11.5px sans-serif;letter-spacing:.6px;color:#FDE047;text-transform:uppercase">🏆 Ma Prime Performance · ' + esc(prime.tier.label) + '</div><div class="sub" style="color:#E0E7FF;margin-top:2px">Barème Direction : <b>' + fm(prime.maxPrime) + ' DT</b> · ' + esc(prime.tier.msg) + '</div></div><div style="text-align:right"><b style="font:900 20px inherit;color:#FDE047">' + fm1(prime.amount) + ' DT</b><div class="sub" style="color:#C7D2FE">Score : <b>' + prime.score + ' %</b> (' + prime.tier.bonusPct + '%)</div></div></div><div class="prime-grid"><div class="prime-cell"><b>' + prime.responsePct + ' %</b><span>Activité (' + prime.weights.resp + '%)</span></div><div class="prime-cell"><b>' + prime.missionPct + ' %</b><span>Missions (' + prime.weights.mis + '%)</span></div><div class="prime-cell"><b>' + prime.speedPct + ' %</b><span>Rapidité (' + prime.weights.spd + '%)</span></div></div></div>';
+    if (stAlerts.length > 0) h += '<div class="card" style="background:linear-gradient(135deg,#FEF2F2,#FFF1F2);border-left:5px solid #DC2626;cursor:pointer" id="goStockAlert"><div class="row"><div class="grow"><div class="nm" style="color:#991B1B">🚨 ' + stAlerts.length + ' Alerte(s) Stock · ' + esc(D.depot) + '</div><div class="sub" style="color:#7F1D1D">' + stAlerts.map(function(a) { return a.label + ' (' + fm1(a.ctn) + ' ctn · ' + (a.ctn <= 0 ? 'RUPTURE' : '~' + a.daysLeft + ' j') + ')'; }).join(' · ') + '</div></div><span class="tag d-rup">Voir →</span></div></div>';
+    if (openMis > 0) h += '<div class="card" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-left:5px solid #D97706;cursor:pointer" id="goMisBanner"><div class="row"><div class="grow"><div class="nm" style="color:#78350F">🎯 ' + openMis + ' Mission(s) en cours</div><div class="sub" style="color:#92400E">Saisissez votre avancement, retour client & photo</div></div><span class="tag d-lim">Mettre à jour →</span></div></div>';
     h += '<div class="kpi-diag"><div class="dhead"><span class="dttl">📊 KPI Quantitatifs & Qualitatifs</span><button class="chip" id="goFam" style="padding:3px 9px;font-size:11px;background:#FFD166;color:#0A2E5C;border:0;min-height:26px">10 Familles →</button></div>'
       + '<div class="kpi-row-item"><div class="kpi-row-top"><b>1. Tonnage Réalisé (kg)</b><span class="val">' + fm1(ks.realKg) + ' / ' + fm1(ks.objKg) + ' kg (' + ks.pctKg + ' %)</span></div><div class="mini-bar"><i style="width:' + Math.min(100, ks.pctKg) + '%"></i></div></div>'
       + '<div class="kpi-row-item"><div class="kpi-row-top"><b>2. Active Store</b><span class="val">' + ks.realAct + ' / ' + ks.objAct + ' PDV (' + ks.pctAct + ' %) · Scan ' + ks.tauxScan + ' %</span></div><div class="mini-bar"><i style="width:' + Math.min(100, ks.pctAct) + '%"></i></div></div>'
@@ -1204,8 +1279,9 @@ function launchRepApp(user) {
     var c = D.c.find(function(x) { return x[0] == cur; }), s = S[cur] || { s: 'À visiter', d: todayISO(), obs: '', fams: [] };
     s.fams = s.fams || [];
     var recos = c[9] || [];
+    var sc = getClientCreditScore(c[0]);
     var h = '<button class="back" id="bk">← Retour</button>'
-      + '<div class="card"><div class="row"><span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span><div class="grow"><div class="nm">' + esc(c[1]) + '</div><div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · <span class="pdv-badge">' + esc(c[8] || '') + '</span></div></div></div></div>'
+      + '<div class="card"><div class="row"><span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span><div class="grow"><div class="nm">' + esc(c[1]) + '</div><div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · <span class="pdv-badge">' + esc(c[8] || '') + '</span><span class="score-pill ' + sc.cls + '">' + sc.label + '</span></div></div></div></div>'
       + '<div class="kpis"><div class="kpi"><b>' + fm1(c[5]) + '</b><span>Objectif Déc. (kg)</span></div><div class="kpi"><b>' + fm1(got(c)) + '</b><span>Réalisé (kg)</span></div></div>'
       + '<div class="card"><div class="nm" style="margin-bottom:6px">➕ Ajouter une vente par famille (kg)</div>'
       + '<div class="btn-grid"><div><label>Famille</label><select id="addFamCode">' + EXCELLO.families.map(function(f){ return '<option value="' + esc(f.code) + '">' + esc(f.label) + '</option>'; }).join('') + '</select></div>'
@@ -1252,7 +1328,8 @@ function launchRepApp(user) {
     var activeCount = myCredits.filter(function(cr) { return !cr.settled && cr.status !== 'REJECTED'; }).length;
     var settledCount = myCredits.filter(function(cr) { return cr.settled; }).length;
     var cdzId = getCDZForZone(D.zone) || 'MCV';
-    var h = '<h2>💳 Dérogations Crédit (5 Clients Autorisés)</h2>'
+    var h = '<div class="row" style="margin-bottom:8px"><h2 style="margin:0;flex:1">💳 Dérogations Crédit (5 Clients Autorisés)</h2>'
+      + '<button class="chip qbtn" id="btnPrintBordRep">🖨️ Bordereau PDF</button></div>'
       + '<div class="kpis"><div class="kpi"><b>' + activeCount + '</b><span>En cours (non soldées)</span></div><div class="kpi"><b>' + settledCount + '</b><span>Soldées avec justificatif</span></div></div>'
       + '<div class="card"><div class="nm" style="margin-bottom:4px">➕ Nouvelle demande de dérogation</div>'
       + '<div class="sub" style="margin-bottom:8px;color:#0E7C86">🔗 Circuit hiérarchique : votre demande est transmise d\'abord à votre Chef de Zone (<b>' + esc(cdzId) + '</b>), puis escaladée en cascade si le montant le nécessite.</div>'
@@ -1267,9 +1344,10 @@ function launchRepApp(user) {
       + '<button class="main" id="btnSubmitCredit">📨 Envoyer au Chef de Zone (' + esc(cdzId) + ')</button></div>';
     myCredits.forEach(function(cr) {
       var al = getCreditAlertStatus(cr);
-      var cls = cr.settled ? ' settled' : ((al && al.type === 'OVERDUE') ? ' overdue' : '');
+      var sc = getClientCreditScore(cr.clientId);
+      var cls = cr.settled ? ' settled' : ((al && (al.type === 'OVERDUE' || al.type === 'TODAY')) ? ' overdue' : '');
       h += '<div class="card credit-card' + cls + '"><div class="row"><div class="grow">'
-        + '<div class="nm">' + esc(cr.clientName) + '</div>'
+        + '<div class="nm">' + esc(cr.clientName) + ' <span class="score-pill ' + sc.cls + '">' + sc.label + '</span></div>'
         + '<div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch. ' + fd(cr.dueDateISO) + '</div>'
         + (cr.status === 'REJECTED' && cr.rejectReason ? '<div class="sub" style="color:#991B1B;margin-top:4px;font-weight:700">❌ Motif du refus : ' + esc(cr.rejectReason) + (cr.rejectedBy ? ' (' + esc(cr.rejectedBy) + ')' : '') + '</div>' : '')
         + (al ? '<div style="margin-top:4px"><span class="tag ' + (al.type === 'OVERDUE' || al.type === 'TODAY' ? 'd-rup' : 'd-lim') + '">' + esc(al.label) + '</span></div>' : '')
@@ -1296,6 +1374,8 @@ function launchRepApp(user) {
     });
     h += '<h2>📋 Tableau détaillé de mes dérogations</h2>' + renderCreditsDetailTable(myCredits, false);
     app.innerHTML = h + foot();
+
+    document.getElementById('btnPrintBordRep').onclick = function() { printBordereauRemise(myCredits, D.rep); };
 
     var photoCache = {};
     var pmSels = app.querySelectorAll('[data-pmode]');
@@ -1372,30 +1452,74 @@ function launchRepApp(user) {
   }
   function misv() {
     var ms = getMyMissions();
-    var h = '<h2>🎯 Mes Missions (' + ms.length + ')</h2>' + (ms.length ? ms.map(function(m){
-      var myP = (m.progressByUser||{})[user.id] || { pct:0, stage:'Reçue', note:'' };
-      return '<div class="card mission-card' + (myP.pct >= 100 ? ' done' : '') + '"><div class="nm">' + esc(m.title) + '</div><div class="sub">Par ' + esc(m.fromName) + ' · ' + myP.pct + '%</div><div class="bar" style="margin:6px 0"><i style="width:' + myP.pct + '%"></i></div>'
-        + '<select id="mpct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p){ return '<option value="' + p + '"' + (myP.pct==p?' selected':'') + '>' + p + '%</option>'; }).join('') + '</select>'
-        + '<button class="main" data-msave="' + esc(m.id) + '">Mettre à jour</button></div>';
+    var h = '<h2>🎯 Mes Missions & Rapports Terrain (' + ms.length + ')</h2>' + (ms.length ? ms.map(function(m){
+      var myP = (m.progressByUser||{})[user.id] || { pct:0, stage:'Reçue', pdvCount:0, pdvName:'', feedback:'', note:'', photo:'' };
+      return '<div class="card mission-card' + (myP.pct >= 100 ? ' done' : '') + '">'
+        + '<div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span> <span class="tag d-ns">' + esc(m.priority || 'Normale') + '</span></div><span class="tag ' + (myP.pct >= 100 ? 'd-ok' : 'd-lim') + '">' + myP.pct + '%</span></div>'
+        + '<div class="nm" style="white-space:normal;margin-top:5px">' + esc(m.title) + '</div>'
+        + '<div class="sub">Par <b>' + esc(m.fromName) + '</b>' + (m.family ? ' · Famille: <b>' + esc(m.family) + '</b>' : '') + '</div>'
+        + (m.desc ? '<div class="sub" style="margin-top:4px;color:var(--tx);background:#F8FAFC;padding:6px 8px;border-radius:8px">' + esc(m.desc) + '</div>' : '')
+        + '<div class="bar" style="margin:8px 0"><i style="width:' + myP.pct + '%"></i></div>'
+        + '<div class="proof-box">'
+        + '<div class="nm" style="font-size:12.5px;margin-bottom:4px">📝 Mon rapport de retour terrain</div>'
+        + '<div class="btn-grid"><div><label style="margin-top:2px">Avancement (%)</label><select id="mpct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p){ return '<option value="' + p + '"' + (myP.pct==p?' selected':'') + '>' + p + '%</option>'; }).join('') + '</select></div>'
+        + '<div><label style="margin-top:2px">Nb PDV visités / traités</label><input type="number" id="mpdv_' + esc(m.id) + '" value="' + esc(myP.pdvCount || 0) + '" min="0"></div></div>'
+        + '<label>Nom / Type du PDV (en cas de prospection)</label><input type="text" id="mpdvnm_' + esc(m.id) + '" value="' + esc(myP.pdvName || '') + '" placeholder="Ex: Supérette Al Baraka, Nouveau PDV...">'
+        + '<label>Retour client / Objections / Opportunités</label><textarea id="mfb_' + esc(m.id) + '" rows="2" placeholder="Avis client, concurrence, besoin PLV ou prix...">' + esc(myP.feedback || myP.note || '') + '</textarea>'
+        + '<label>📷 Photo du PDV / rayon / prospection (optionnel)</label><input type="file" id="mphoto_' + esc(m.id) + '" accept="image/*" capture="environment">'
+        + '<div id="mprev_' + esc(m.id) + '">' + (myP.photo ? '<img src="' + myP.photo + '" class="proof-thumb" data-viewmphoto="' + esc(m.id) + '" alt="Photo mission">' : '') + '</div>'
+        + '<button class="main wa-btn" style="margin-top:8px" data-msave="' + esc(m.id) + '">📤 Enregistrer & Envoyer mon retour</button>'
+        + '</div></div>';
     }).join('') : '<div class="empty">Aucune mission.</div>');
     app.innerHTML = h + foot();
+
+    var misPhotoCache = {};
+    ms.forEach(function(m) {
+      var myP = (m.progressByUser||{})[user.id] || {};
+      if (myP.photo) misPhotoCache[m.id] = myP.photo;
+      var inp = document.getElementById('mphoto_' + m.id);
+      if (inp) inp.onchange = function() {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        compressImageToDataUrl(file, function(dataUrl) {
+          misPhotoCache[m.id] = dataUrl;
+          var prev = document.getElementById('mprev_' + m.id);
+          if (prev) prev.innerHTML = '<img src="' + dataUrl + '" class="proof-thumb" alt="Aperçu photo PDV">';
+        });
+      };
+    });
+
     var msaves = app.querySelectorAll('[data-msave]');
     for (var i = 0; i < msaves.length; i++) msaves[i].onclick = function() {
-      var mid = this.getAttribute('data-msave'), pct = Number(document.getElementById('mpct_'+mid).value);
+      var mid = this.getAttribute('data-msave');
+      var pct = Number(document.getElementById('mpct_'+mid).value);
+      var pdvCount = Number(document.getElementById('mpdv_'+mid).value || 0);
+      var pdvName = (document.getElementById('mpdvnm_'+mid).value || '').trim();
+      var fb = (document.getElementById('mfb_'+mid).value || '').trim();
+      var photo = misPhotoCache[mid] || '';
       var all = loadList(MISSIONS_KEY), mObj = all.find(function(x){ return x.id === mid; });
       if (mObj) {
         mObj.progressByUser = mObj.progressByUser || {};
-        mObj.progressByUser[user.id] = { pct:pct, stage:pct==100?'Clôturée':pct+'%', updatedAt:nowFR() };
+        mObj.progressByUser[user.id] = { pct:pct, stage:pct==100?'Clôturée':(pct > 0 ? 'En cours' : 'Démarrée'), pdvCount:pdvCount, pdvName:pdvName, feedback:fb, note:fb, photo:photo, updatedAt:nowFR() };
         saveList(MISSIONS_KEY, all);
-        pushNotification([mObj.fromId].concat(getDirectManagerForRep(user.id)), 'MISSION', '🎯 Avancement mission · ' + D.rep, mObj.title + ' → ' + pct + '%', mObj.id, 'MISSIONS');
-        updBadges(); showToast('Avancement mis à jour'); misv();
+        var notifBody = mObj.title + ' → ' + pct + '% (' + pdvCount + ' PDV)' + (fb ? ' · ' + fb : '');
+        pushNotification([mObj.fromId].concat(getDirectManagerForRep(user.id)), 'MISSION', '🎯 Retour mission · ' + D.rep, notifBody, mObj.id, 'MISSIONS');
+        updBadges(); showToast('✅ Retour mission détaillé envoyé !'); misv();
       }
+    };
+    var vmp = app.querySelectorAll('[data-viewmphoto]');
+    for (var v = 0; v < vmp.length; v++) vmp[v].onclick = function() {
+      var mid = this.getAttribute('data-viewmphoto');
+      var m = loadList(MISSIONS_KEY).find(function(x){ return x.id === mid; });
+      var p = m && (m.progressByUser||{})[user.id];
+      if (p && p.photo) openPhotoPreviewModal('Photo terrain · ' + m.title, p.photo);
     };
   }
   function stockv() {
     var eff = getEffectiveStockForRep(user.id);
     app.innerHTML = '<h2>Stock Dépôt · ' + esc(D.depot) + '</h2>' + eff.map(function(a){
-      return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(a.label) + '</div><div class="sub">' + fm1(a.ctn) + ' cartons</div></div>'
+      var prevTxt = a.ctn <= 0 ? '🚨 Rupture immédiate' : ('⏳ ~' + a.daysLeft + ' j de vente');
+      return '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(a.label) + '</div><div class="sub"><b>' + fm1(a.ctn) + '</b> cartons · ' + prevTxt + '</div></div>'
         + '<span class="tag ' + (a.ctn>=20?'d-ok':(a.ctn>0?'d-lim':'d-rup')) + '">' + esc(a.status) + '</span>'
         + (a.ctn < 20 ? '<button class="chip" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5" data-urgstk="' + esc(a.code) + '">🚨 Alerter</button>' : '')
         + '</div></div>';
@@ -1498,6 +1622,7 @@ function launchBackOffice(user) {
     var stockAlerts = getStockAlertsForUser(user);
     var visibleCredits = loadList(CREDITS_KEY).filter(function(cr) { return user.zone === 'NATIONAL' || cr.zone === user.zone; });
     var pendingCredits = visibleCredits.filter(function(cr) { return !cr.settled && cr.status !== 'REJECTED' && (cr.status === 'PENDING' || cr.status === 'PENDING_MCV'); }).length;
+    var dueCreditsBO = visibleCredits.filter(function(cr) { var al = getCreditAlertStatus(cr); return al && al.type !== 'UPCOMING'; });
     var uNotifs = getUserNotifications(user.id).filter(function(x) { return !(x.readBy || {})[user.id]; }).length;
     var pwdReqs = loadList(PWD_REQ_KEY).filter(function(x) { return x.status === 'EN_ATTENTE'; });
 
@@ -1507,6 +1632,13 @@ function launchBackOffice(user) {
       + '<button class="chip" id="btnChgPwBO" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
       + '<button class="logout-btn" id="btnOutBO">🚪 Quitter</button></div></div>'
       + '<h1>' + esc(user.name) + '</h1><small>Niveau ' + user.level + ' (' + esc(user.role) + ') · ' + esc(user.focus) + '</small></header><main>';
+
+    if (isSupervisor && dueCreditsBO.length > 0 && boTab !== 'CREDIT') {
+      h += '<div class="due-alert-banner" style="cursor:pointer" id="boDueBanner"><div class="row"><div class="grow">'
+        + '<div style="font:800 13px sans-serif">🚨 ALERTE ÉCHÉANCES CRÉDIT (' + dueCreditsBO.length + ') · ' + esc(user.zone) + '</div>'
+        + '<div style="font-size:12px;opacity:.95;margin-top:2px">' + dueCreditsBO.slice(0, 3).map(function(d){ return esc(d.clientName) + ' (' + fm(d.amount) + ' DT · ' + fd(d.dueDateISO) + ')'; }).join(' · ') + '</div>'
+        + '</div><span style="background:#FFD166;color:#071E3D;padding:4px 10px;border-radius:99px;font:800 11px sans-serif">Voir →</span></div></div>';
+    }
 
     h += '<div class="chips bo-desktop-tabs" style="margin-bottom:10px">';
     if (!isAdminIT) {
@@ -1560,42 +1692,69 @@ function launchBackOffice(user) {
         if (myInboxMissions.length === 0) h += '<div class="card"><div class="sub">Aucune mission reçue.</div></div>';
         myInboxMissions.forEach(function(m) {
           var myP = (m.progressByUser || {})[user.id] || { pct: 0, stage: 'Reçue', note: '' };
-          h += '<div class="card mission-card' + (myP.pct >= 100 ? ' done' : '') + '"><div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span></div><span class="tag ' + (myP.pct >= 100 ? 'd-ok' : 'd-lim') + '">' + myP.pct + ' %</span></div><div class="nm" style="white-space:normal;margin-top:5px">' + esc(m.title) + '</div><div class="sub">De : <b>' + esc(m.fromName) + '</b></div><div class="btn-grid"><div><label>Avancement</label><select id="bopct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p) { return '<option value="' + p + '"' + (myP.pct==p?' selected':'') + '>' + p + ' %</option>'; }).join('') + '</select></div><div><label>Note</label><input type="text" id="bonote_' + esc(m.id) + '" value="' + esc(myP.note || '') + '"></div></div><button class="main" data-updboms="' + esc(m.id) + '">📡 Mettre à jour mon avancement</button></div>';
+          h += '<div class="card mission-card' + (myP.pct >= 100 ? ' done' : '') + '"><div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span></div><span class="tag ' + (myP.pct >= 100 ? 'd-ok' : 'd-lim') + '">' + myP.pct + ' %</span></div><div class="nm" style="white-space:normal;margin-top:5px">' + esc(m.title) + '</div><div class="sub">De : <b>' + esc(m.fromName) + '</b></div><div class="btn-grid"><div><label>Avancement</label><select id="bopct_' + esc(m.id) + '">' + [0,25,50,75,100].map(function(p) { return '<option value="' + p + '"' + (myP.pct==p?' selected':'') + '>' + p + ' %</option>'; }).join('') + '</select></div><div><label>Note / Retour</label><input type="text" id="bonote_' + esc(m.id) + '" value="' + esc(myP.note || '') + '"></div></div><button class="main" data-updboms="' + esc(m.id) + '">📡 Mettre à jour mon avancement</button></div>';
         });
       }
-      h += '<h2>➕ Assigner une Mission</h2><div class="card"><div class="chips"><button type="button" class="chip qbtn" data-tpl="PROSP">✨ Prospection PDV</button><button type="button" class="chip qbtn" data-tpl="RETARD">✨ Famille en retard</button><button type="button" class="chip qbtn" data-tpl="INACTIF">✨ Réactivation</button></div><div class="btn-grid"><div><label>Type</label><select id="mCat"><option value="Prospection Nouveaux PDV">🆕 Prospection Nouveaux PDV</option><option value="Accélération de rythme">⚡ Accélération de rythme</option><option value="Focus Famille en retard">📦 Focus Famille en retard</option><option value="Réactivation client inactif">🔄 Réactivation client inactif</option><option value="Recouvrement & Balance Crédit">💳 Recouvrement</option></select></div><div><label>Famille</label><select id="mFam"><option value="">— Toutes —</option>' + EXCELLO.families.map(function(f){ return '<option value="' + esc(f.code) + '">' + esc(f.label) + '</option>'; }).join('') + '</select></div></div><div class="btn-grid"><div><label>Destinataire</label><select id="mTgt">';
+      h += '<h2>➕ Assigner une Mission Commerciale Motivante</h2><div class="card">'
+        + '<div class="sub" style="margin-bottom:6px"><b>⚡ Modèles rapides (1 clic) :</b></div>'
+        + '<div class="chips">'
+        + '<button type="button" class="chip qbtn" data-tpl="PROSP">🆕 Prospection PDV</button>'
+        + '<button type="button" class="chip qbtn" data-tpl="RETARD">📦 Famille en retard</button>'
+        + '<button type="button" class="chip qbtn" data-tpl="INACTIF">🔄 Réactivation</button>'
+        + '<button type="button" class="chip qbtn" data-tpl="CROSS">🛒 Cross-Selling 3 Fam.</button>'
+        + '<button type="button" class="chip qbtn" data-tpl="VIP">👑 Reconquête VIP</button>'
+        + '<button type="button" class="chip qbtn" data-tpl="MERCH">📸 Visibilité / Merch</button>'
+        + '<button type="button" class="chip qbtn" data-tpl="ZERO_RET">💳 Zéro Retard Crédit</button>'
+        + '</div><div class="btn-grid"><div><label>Type de mission</label><select id="mCat">'
+        + '<option value="Prospection Nouveaux PDV">🆕 Prospection Nouveaux PDV</option>'
+        + '<option value="Accélération de rythme">⚡ Accélération de rythme</option>'
+        + '<option value="Focus Famille en retard">📦 Focus Famille en retard</option>'
+        + '<option value="Réactivation client inactif">🔄 Réactivation client inactif</option>'
+        + '<option value="Challenge Cross-Selling">🛒 Challenge Cross-Selling</option>'
+        + '<option value="Reconquête Client VIP">👑 Reconquête Client VIP</option>'
+        + '<option value="Opération Visibilité / Merch">📸 Opération Visibilité / Merch</option>'
+        + '<option value="Recouvrement & Zéro Retard">💳 Recouvrement & Zéro Retard</option>'
+        + '</select></div><div><label>Famille ciblée</label><select id="mFam"><option value="">— Toutes —</option>' + EXCELLO.families.map(function(f){ return '<option value="' + esc(f.code) + '">' + esc(f.label) + '</option>'; }).join('') + '</select></div></div><div class="btn-grid"><div><label>Destinataire</label><select id="mTgt">';
       if (user.level < 2) h += '<option value="LEVEL:2">Niveau 2 · Directeur Commercial</option>';
       if (user.level < 3) h += '<option value="LEVEL:3">Niveau 3 · MCV</option>';
       if (user.level < 4) h += '<option value="LEVEL:4">Niveau 4 · Tous les CDZ (3)</option><option value="ALL_REPS:NATIONAL">Niveau 5 · Tous les RVD (14)</option><option value="ZONE:NORD">Zone NORD</option><option value="ZONE:SAHEL">Zone SAHEL</option><option value="ZONE:SUD">Zone SUD</option>';
       else h += '<option value="ZONE:' + esc(user.zone) + '">Zone ' + esc(user.zone) + '</option>';
       EXCELLO.users.filter(function(u){ return u.level > user.level && u.level !== 0 && (user.zone === 'NATIONAL' || u.zone === user.zone); }).forEach(function(u){ h += '<option value="REP:' + esc(u.id) + '">Niv.' + u.level + ' · ' + esc(u.name) + '</option>'; });
-      h += '</select></div><div><label>Priorité</label><select id="mPrio"><option value="Urgente">🔴 Urgente</option><option value="Haute" selected>🟠 Haute</option><option value="Normale">🟢 Normale</option></select></div></div><label>Titre</label><input type="text" id="mTitle" placeholder="Objet de la mission..."><label>Consignes</label><textarea id="mDesc" rows="2" placeholder="Objectifs..."></textarea><button class="main" id="btnSendMission">📤 Envoyer la mission</button></div>';
+      h += '</select></div><div><label>Priorité</label><select id="mPrio"><option value="Urgente">🔴 Urgente</option><option value="Haute" selected>🟠 Haute</option><option value="Normale">🟢 Normale</option></select></div></div><label>Titre de la mission</label><input type="text" id="mTitle" placeholder="Objet de la mission..."><label>Consignes & Objectif motivant</label><textarea id="mDesc" rows="2" placeholder="Ex: Prendre une photo du rayon et noter les retours clients..."></textarea><button class="main" id="btnSendMission">📤 Envoyer la mission</button></div>';
       var subMissions = loadList(MISSIONS_KEY).filter(function(m) { return isMissionInUserSubPerimeter(m, user); });
-      h += '<h2>📊 Suivi Hiérarchique (' + subMissions.length + ')</h2>';
+      h += '<h2>📊 Suivi Hiérarchique & Retours Terrain (' + subMissions.length + ')</h2>';
       subMissions.forEach(function(m) {
         var recips = getExpectedRecipientsForMission(m);
         var avgPct = recips.length ? Math.round(recips.reduce(function(a, u){ var p = (m.progressByUser || {})[u.id]; return a + (p ? Number(p.pct || 0) : 0); }, 0) / recips.length) : 0;
-        h += '<div class="card mission-card"><div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span> <b>' + esc(m.title) + '</b><div class="sub">Émis par ' + esc(m.fromName) + '</div></div><span class="tag ' + (avgPct >= 100 ? 'd-ok' : 'd-lim') + '">' + avgPct + ' %</span></div><div class="tbl-wrap" style="margin-top:8px"><table class="bo-tbl"><thead><tr><th>Destinataire</th><th>Étape</th><th>%</th><th>Date</th></tr></thead><tbody>'
-          + recips.map(function(u){ var p = (m.progressByUser || {})[u.id] || { pct: 0, stage: 'Non démarrée', updatedAt: '—' }; return '<tr><td><b>' + esc(u.name) + '</b></td><td>' + esc(p.stage) + '</td><td><span class="tag ' + (p.pct >= 100 ? 'd-ok' : (p.pct > 0 ? 'd-lim' : 'd-ns')) + '">' + p.pct + ' %</span></td><td>' + esc(p.updatedAt || '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+        h += '<div class="card mission-card"><div class="row"><div class="grow"><span class="tag d-lim">' + esc(m.category) + '</span> <b>' + esc(m.title) + '</b><div class="sub">Émis par ' + esc(m.fromName) + '</div></div><span class="tag ' + (avgPct >= 100 ? 'd-ok' : 'd-lim') + '">' + avgPct + ' %</span></div><div class="tbl-wrap" style="margin-top:8px"><table class="bo-tbl"><thead><tr><th>Destinataire</th><th>% & PDV</th><th>Détail / Retour client</th><th>Photo</th><th>Date</th></tr></thead><tbody>'
+          + recips.map(function(u){
+              var p = (m.progressByUser || {})[u.id] || { pct: 0, stage: 'Non démarrée', pdvCount: 0, pdvName: '', feedback: '', note: '', updatedAt: '—' };
+              var fbText = p.feedback || p.note || '—';
+              var detailHtml = (p.pdvName ? '<div><b>' + esc(p.pdvName) + '</b></div>' : '') + '<div class="sub" style="color:var(--tx)">' + esc(fbText) + '</div>';
+              var photoBtn = p.photo ? '<button type="button" class="chip" style="padding:2px 8px;min-height:24px;font-size:10.5px;background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE" data-viewbomphoto="' + esc(m.id) + '::' + esc(u.id) + '">📷 Voir</button>' : '—';
+              return '<tr><td><b>' + esc(u.name) + '</b></td><td><span class="tag ' + (p.pct >= 100 ? 'd-ok' : (p.pct > 0 ? 'd-lim' : 'd-ns')) + '">' + p.pct + ' %</span><div class="sub">' + (p.pdvCount || 0) + ' PDV</div></td><td>' + detailHtml + '</td><td>' + photoBtn + '</td><td>' + esc(p.updatedAt || '—') + '</td></tr>';
+            }).join('') + '</tbody></table></div></div>';
       });
     } else if (boTab === 'REPS') {
       h += '<h2>Portefeuille Détaillé d’un Représentant</h2><div class="card"><label>Sélectionner un représentant</label><select id="selRep">';
       agg.reps.forEach(function(r){ if (!selRepId) selRepId = r.id; h += '<option value="' + esc(r.id) + '"' + (selRepId === r.id ? ' selected' : '') + '>' + esc(r.name) + ' (' + esc(r.depot) + ')</option>'; });
       h += '</select></div>';
       var repD = EXCELLO.reps[selRepId];
-      if (repD) h += '<div class="card"><div class="nm">Clients de ' + esc(repD.rep) + ' (' + repD.c.length + ' PDV)</div><div class="tbl-wrap" style="margin-top:8px"><table class="bo-tbl"><thead><tr><th>Code</th><th>Client</th><th>Typologie PDV</th><th>Segment</th><th>Oct</th><th>Nov</th><th>Déc</th><th>Obj</th></tr></thead><tbody>'
-        + repD.c.map(function(c){ return '<tr><td>' + esc(c[0]) + '</td><td><b>' + esc(c[1]) + '</b></td><td><span class="pdv-badge">' + esc(c[8]) + '</span></td><td>' + esc(c[6]) + '</td><td>' + fm1(c[10]||0) + '</td><td>' + fm1(c[11]||0) + '</td><td><b>' + fm1(c[4]) + '</b></td><td>' + fm1(c[5]) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      if (repD) h += '<div class="card"><div class="nm">Clients de ' + esc(repD.rep) + ' (' + repD.c.length + ' PDV)</div><div class="tbl-wrap" style="margin-top:8px"><table class="bo-tbl"><thead><tr><th>Code</th><th>Client & Score</th><th>Typologie PDV</th><th>Segment</th><th>Oct</th><th>Nov</th><th>Déc</th><th>Obj</th></tr></thead><tbody>'
+        + repD.c.map(function(c){ var sc = getClientCreditScore(c[0]); return '<tr><td>' + esc(c[0]) + '</td><td><b>' + esc(c[1]) + '</b><div><span class="score-pill ' + sc.cls + '">' + sc.label + '</span></div></td><td><span class="pdv-badge">' + esc(c[8]) + '</span></td><td>' + esc(c[6]) + '</td><td>' + fm1(c[10]||0) + '</td><td>' + fm1(c[11]||0) + '</td><td><b>' + fm1(c[4]) + '</b></td><td>' + fm1(c[5]) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
     } else if (boTab === 'CREDIT') {
       var pendList = visibleCredits.filter(function(cr) { return !cr.settled && cr.status !== 'REJECTED' && (cr.status === 'PENDING' || cr.status === 'PENDING_MCV'); });
       var activeAmt = visibleCredits.filter(function(cr) { return !cr.settled && cr.status === 'APPROVED'; }).reduce(function(s, cr) { return s + Number(cr.amount || 0); }, 0);
       var settledAmt = visibleCredits.filter(function(cr) { return cr.settled; }).reduce(function(s, cr) { return s + Number(cr.amount || 0); }, 0);
-      h += '<h2>💳 Balance & Suivi des Dérogations · Niveau ' + user.level + ' (' + esc(user.zone) + ')</h2>'
+      h += '<div class="row" style="margin-bottom:8px"><h2 style="margin:0;flex:1">💳 Balance & Suivi des Dérogations · Niveau ' + user.level + ' (' + esc(user.zone) + ')</h2>'
+        + '<button class="chip qbtn" id="btnPrintBordBO">🖨️ Bordereau Comptabilité (PDF)</button></div>'
         + '<div class="kpis4"><div class="kpi"><b>' + pendList.length + '</b><span>En attente validation</span></div><div class="kpi"><b>' + fm(activeAmt) + ' DT</b><span>Encours validé non soldé</span></div><div class="kpi"><b>' + fm(settledAmt) + ' DT</b><span>Encaissé & soldé</span></div><div class="kpi"><b>' + visibleCredits.length + '</b><span>Total périmètre</span></div></div>';
       if (pendList.length > 0) {
         h += '<h2>⏳ Actions en attente (' + pendList.length + ')</h2>';
         pendList.forEach(function(cr) {
           var canApp = canRoleApproveAmount(user.role, Number(cr.amount));
-          h += '<div class="card credit-card"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + ' · ' + esc(cr.repName) + '</div><div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch : <b>' + fd(cr.dueDateISO) + '</b> · Requis : <b>' + esc(getCreditRequiredLevelLabel(Number(cr.amount))) + '</b></div></div>' + getCreditStatusBadge(cr) + '</div>'
+          var sc = getClientCreditScore(cr.clientId);
+          h += '<div class="card credit-card"><div class="row"><div class="grow"><div class="nm">' + esc(cr.clientName) + ' <span class="score-pill ' + sc.cls + '">' + sc.label + '</span> · ' + esc(cr.repName) + '</div><div class="sub"><b>' + fm(cr.amount) + ' DT</b> · ' + esc(cr.payMode) + ' · Éch : <b>' + fd(cr.dueDateISO) + '</b> · Requis : <b>' + esc(getCreditRequiredLevelLabel(Number(cr.amount))) + '</b></div></div>' + getCreditStatusBadge(cr) + '</div>'
             + '<div class="action-dock-bar"><button class="main danger-btn" data-crrej="' + esc(cr.id) + '">❌ Refuser</button><button class="main wa-btn" data-crapp="' + esc(cr.id) + '">' + (canApp ? '✅ Accepter & Valider' : '👍 Pré-valider & Escalader') + '</button></div></div>';
         });
       }
@@ -1604,10 +1763,19 @@ function launchBackOffice(user) {
     } else if (boTab === 'PRIMES') {
       var curBudget = loadPrimeBudget(), cw = loadPrimeWeights();
       var listP = EXCELLO.users.filter(function(u){ return user.role === 'CDZ' ? (u.role === 'REP' && u.zone === user.zone) : ((u.role === 'CDZ' || u.role === 'REP') && (user.zone === 'NATIONAL' || u.zone === user.zone)); }).map(computeUserPrime).sort(function(a, b){ return b.score - a.score; });
-      h += '<h2>🏆 Primes Niveau 4 & 5 · Paramétrage des Taux & Plafond</h2>';
-      if (user.level <= 3) h += '<div class="card" style="border-left:5px solid var(--gold)"><div class="btn-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><label>Plafond (DT)</label><input type="number" id="inpPrimeMax" value="' + curBudget + '"></div><div><label>Taux Réponse (%)</label><input type="number" id="inpWResp" value="' + cw.resp + '"></div><div><label>Clôture Missions (%)</label><input type="number" id="inpWMis" value="' + cw.mis + '"></div><div><label>Rapidité (%)</label><input type="number" id="inpWSpd" value="' + cw.spd + '"></div></div><button class="main" id="btnSavePrimeCfg" style="margin-top:10px">💾 Appliquer le nouveau barème</button></div>';
-      h += '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Collaborateur</th><th>Niveau / Zone</th><th>Réponse (' + cw.resp + '%)</th><th>Missions (' + cw.mis + '%)</th><th>Rapidité (' + cw.spd + '%)</th><th>Score</th><th>Prime</th></tr></thead><tbody>'
-        + listP.map(function(p){ return '<tr><td><b>' + esc(p.user.name) + '</b></td><td>Niv.' + p.user.level + ' · ' + esc(p.user.zone) + '</td><td>' + p.responsePct + '%</td><td>' + p.missionPct + '%</td><td>' + p.speedPct + '%</td><td><span class="tag d-ok">' + p.score + '%</span></td><td><b style="color:#15803D">' + fm1(p.amount) + ' DT</b> / ' + fm(p.maxPrime) + ' DT</td></tr>'; }).join('') + '</tbody></table></div>';
+      h += '<h2>🏆 Primes Niveau 4 & 5 · Barème Motivant par Paliers</h2>'
+        + '<div class="tier-grid">'
+        + '<div class="tier-card tier-bronze"><div class="nm">🥉 Bronze</div><div class="sub">Score 50 % – 69 %</div><div style="font:800 16px inherit;color:#B45309;margin-top:4px">50 % (' + fm1(curBudget * 0.5) + ' DT)</div></div>'
+        + '<div class="tier-card tier-silver"><div class="nm">🥈 Argent</div><div class="sub">Score 70 % – 84 %</div><div style="font:800 16px inherit;color:#475569;margin-top:4px">80 % (' + fm1(curBudget * 0.8) + ' DT)</div></div>'
+        + '<div class="tier-card tier-gold"><div class="nm">🥇 Or</div><div class="sub">Score 85 % – 94 %</div><div style="font:800 16px inherit;color:#B45309;margin-top:4px">100 % (' + fm1(curBudget) + ' DT)</div></div>'
+        + '<div class="tier-card tier-exec"><div class="nm">🏆 Excellence</div><div class="sub">Score 95 % – 100 %</div><div style="font:800 16px inherit;color:#0E7C86;margin-top:4px">120 % (' + fm1(curBudget * 1.2) + ' DT)</div></div>'
+        + '</div>';
+      if (user.level <= 3) h += '<div class="card" style="border-left:5px solid var(--gold)"><div class="btn-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><label>Base 100% (DT)</label><input type="number" id="inpPrimeMax" value="' + curBudget + '"></div><div><label>Activité (%)</label><input type="number" id="inpWResp" value="' + cw.resp + '"></div><div><label>Missions (%)</label><input type="number" id="inpWMis" value="' + cw.mis + '"></div><div><label>Rapidité (%)</label><input type="number" id="inpWSpd" value="' + cw.spd + '"></div></div><button class="main" id="btnSavePrimeCfg" style="margin-top:10px">💾 Appliquer le nouveau barème</button></div>';
+      h += '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Rang</th><th>Collaborateur</th><th>Niveau / Zone</th><th>Activité (' + cw.resp + '%)</th><th>Missions (' + cw.mis + '%)</th><th>Rapidité (' + cw.spd + '%)</th><th>Score & Palier</th><th>Prime Débloquée</th></tr></thead><tbody>'
+        + listP.map(function(p, idx){
+            var rk = idx === 0 ? '🥇 1er' : (idx === 1 ? '🥈 2e' : (idx === 2 ? '🥉 3e' : (idx + 1) + 'e'));
+            return '<tr><td><b>' + rk + '</b></td><td><b>' + esc(p.user.name) + '</b></td><td>Niv.' + p.user.level + ' · ' + esc(p.user.zone) + '</td><td>' + p.responsePct + '%</td><td>' + p.missionPct + '%</td><td>' + p.speedPct + '%</td><td><span class="tag ' + p.tier.badge + '">' + p.score + '% · ' + esc(p.tier.label) + '</span></td><td><b style="color:#15803D">' + fm1(p.amount) + ' DT</b> <span class="sub">(' + p.tier.bonusPct + '%)</span></td></tr>';
+          }).join('') + '</tbody></table></div>';
     } else if (boTab === 'REPORTS') {
       h += '<h2>📥 Rapports Terrain Reçus (' + allReports.length + ')</h2>';
       if (allReports.length === 0) h += '<div class="empty">Aucun rapport reçu.</div>';
@@ -1618,8 +1786,29 @@ function launchBackOffice(user) {
           + '<div class="row" style="margin-top:8px"><input type="text" id="dir_' + esc(r.id) + '" placeholder="Ajouter une directive..." style="flex:1"><button class="main" data-valrep="' + esc(r.id) + '" style="width:auto;margin:0;padding:10px 14px">✅ Valider & Répondre</button></div></div>';
       });
     } else if (boTab === 'STOCK') {
-      h += '<h2>🚨 Alertes Stock Dépôts (' + stockAlerts.length + ')</h2>';
-      stockAlerts.forEach(function(al){ h += '<div class="card"><div class="row"><div class="grow"><div class="nm">' + esc(al.depot) + ' · ' + esc(al.label) + '</div><div class="sub">' + fm1(al.ctn) + ' cartons</div></div><button class="main wa-btn" style="width:auto;margin:0" data-restock="' + esc(al.depot) + '::' + esc(al.code) + '">+30 ctn</button></div></div>'; });
+      var allDepots = [];
+      Object.values(EXCELLO.reps).forEach(function(r){ if (allDepots.indexOf(r.depot) < 0) allDepots.push(r.depot); });
+      h += '<h2>🚨 Alertes Stock & Prévision de Rupture (' + stockAlerts.length + ')</h2>';
+      stockAlerts.forEach(function(al){
+        var prevTxt = al.ctn <= 0 ? '🚨 Rupture immédiate' : ('⏳ Rupture estimée dans ~' + al.daysLeft + ' j');
+        var waMsg = '🚚 DEMANDE RÉAPPROVISIONNEMENT EXCELLO PRO\nDépôt : ' + al.depot + ' (' + al.zone + ')\nProduit : ' + al.label + '\nStock actuel : ' + fm1(al.ctn) + ' cartons\nPrévision : ' + prevTxt + '\nMerci de planifier un réapprovisionnement urgent.';
+        h += '<div class="card"><div class="row" style="flex-wrap:wrap"><div class="grow"><div class="nm">' + esc(al.depot) + ' · ' + esc(al.label) + '</div>'
+          + '<div class="sub"><b>' + fm1(al.ctn) + ' cartons</b> · <span style="color:#B45309;font-weight:700">' + prevTxt + '</span></div></div>'
+          + '<button class="chip" style="background:#ECFDF5;color:#15803D;border-color:#86EFAC" data-wareapp="' + esc(waMsg) + '">💬 WhatsApp Réappro</button>'
+          + '<button class="main wa-btn" style="width:auto;margin:0" data-restock="' + esc(al.depot) + '::' + esc(al.code) + '">+30 ctn</button></div></div>';
+      });
+      h += '<h2>🔄 Transfert Inter-Dépôts Rapide</h2><div class="card"><div class="btn-grid">'
+        + '<div><label>Dépôt Source (-)</label><select id="trfFrom">' + allDepots.map(function(dp){ return '<option value="' + esc(dp) + '">' + esc(dp) + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Dépôt Destination (+)</label><select id="trfTo">' + allDepots.slice().reverse().map(function(dp){ return '<option value="' + esc(dp) + '">' + esc(dp) + '</option>'; }).join('') + '</select></div>'
+        + '</div><div class="btn-grid">'
+        + '<div><label>Famille produit</label><select id="trfFam">' + EXCELLO.families.map(function(f){ return '<option value="' + esc(f.code) + '">' + esc(f.label) + '</option>'; }).join('') + '</select></div>'
+        + '<div><label>Quantité (cartons)</label><input type="number" id="trfQty" value="20" min="1"></div>'
+        + '</div><button class="main" id="btnDoTransfer">🔄 Valider le transfert inter-dépôts</button></div>';
+      var trfs = loadList(STOCK_TRF_KEY);
+      if (trfs.length > 0) {
+        h += '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Date</th><th>Produit</th><th>De → Vers</th><th>Qté</th><th>Par</th></tr></thead><tbody>'
+          + trfs.slice(0, 8).map(function(t){ return '<tr><td>' + esc(t.at) + '</td><td><b>' + esc(t.famLabel) + '</b></td><td>' + esc(t.from) + ' → <b>' + esc(t.to) + '</b></td><td>' + t.qty + ' ctn</td><td>' + esc(t.by) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      }
     } else if (boTab === 'GES') {
       h += '<h2>⚙️ Gestionnaire · Ajout PDV</h2><div class="card"><div class="btn-grid"><div><label>Représentant</label><select id="gRep">' + Object.values(EXCELLO.reps).map(function(r){ return '<option value="' + esc(r.rep_id) + '">' + esc(r.rep) + '</option>'; }).join('') + '</select></div><div><label>Nom du Client</label><input type="text" id="gName" placeholder="Ex: SUPERETTE"></div></div><button class="main" id="btnAddCli">✅ Ajouter</button></div>';
     } else if (boTab === 'IT') {
@@ -1646,7 +1835,6 @@ function launchBackOffice(user) {
 
     h += '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois »</div></main>';
 
-    // === BARRE DE NAVIGATION MOBILE POUR LE BACK-OFFICE ===
     h += '<nav class="mob-dock bo-mob-dock">';
     if (!isAdminIT) {
       h += '<button class="' + (boTab == 'EXEC' ? 'on' : '') + '" data-bt="EXEC"><span class="ico">🏠</span>Accueil</button>';
@@ -1666,6 +1854,8 @@ function launchBackOffice(user) {
 
     root.innerHTML = h;
 
+    if (document.getElementById('boDueBanner')) document.getElementById('boDueBanner').onclick = function() { boTab = 'CREDIT'; renderBO(); };
+    if (document.getElementById('btnPrintBordBO')) document.getElementById('btnPrintBordBO').onclick = function() { printBordereauRemise(visibleCredits, user.name + ' (' + user.zone + ')'); };
     document.getElementById('boHomeLogo').onclick = function() { boTab = isAdminIT ? 'IT' : (isAdminGES ? 'GES' : 'EXEC'); renderBO(); window.scrollTo(0, 0); };
     document.getElementById('btnOutBO').onclick = logout;
     document.getElementById('btnChgPwBO').onclick = function() { openChangeOwnPasswordModal(user); };
@@ -1693,9 +1883,13 @@ function launchBackOffice(user) {
     var tpls = root.querySelectorAll('[data-tpl]');
     for (var i = 0; i < tpls.length; i++) tpls[i].onclick = function() {
       var tp = this.getAttribute('data-tpl');
-      if (tp === 'PROSP') { document.getElementById('mCat').value = 'Prospection Nouveaux PDV'; document.getElementById('mTitle').value = 'Ouverture de 3 nouveaux PDV actifs cette semaine'; document.getElementById('mDesc').value = 'Prospection ciblée sur Supérettes et Alimentation Générale.'; }
+      if (tp === 'PROSP') { document.getElementById('mCat').value = 'Prospection Nouveaux PDV'; document.getElementById('mTitle').value = 'Ouverture de 3 nouveaux PDV actifs cette semaine'; document.getElementById('mDesc').value = 'Prospection ciblée sur Supérettes et Alimentation Générale. Joindre photo façade + retour gérant.'; }
       else if (tp === 'RETARD') { document.getElementById('mCat').value = 'Focus Famille en retard'; document.getElementById('mFam').value = 'Miel'; document.getElementById('mTitle').value = 'Plan d’accélération sur la famille Miel'; document.getElementById('mDesc').value = 'Proposer systématiquement la famille Miel à tous les clients A et B.'; }
-      else if (tp === 'INACTIF') { document.getElementById('mCat').value = 'Réactivation client inactif'; document.getElementById('mTitle').value = 'Réactivation des clients non servis ce mois'; document.getElementById('mDesc').value = 'Visite prioritaire des PDV inactifs ce mois.'; }
+      else if (tp === 'INACTIF') { document.getElementById('mCat').value = 'Réactivation client inactif'; document.getElementById('mTitle').value = 'Réactivation des clients non servis ce mois'; document.getElementById('mDesc').value = 'Visite prioritaire des PDV inactifs et remontée des freins.'; }
+      else if (tp === 'CROSS') { document.getElementById('mCat').value = 'Challenge Cross-Selling'; document.getElementById('mTitle').value = 'Challenge Mix 3 Familles minimum par commande'; document.getElementById('mDesc').value = 'Objectif : augmenter le panier moyen en ajoutant Biscuit, Café ou Chocolat sur chaque commande.'; }
+      else if (tp === 'VIP') { document.getElementById('mCat').value = 'Reconquête Client VIP'; document.getElementById('mTitle').value = 'Visite personnalisée des 5 meilleurs clients (Priorité A)'; document.getElementById('mDesc').value = 'Recueillir les besoins de fin de mois et sécuriser la commande prioritaire.'; }
+      else if (tp === 'MERCH') { document.getElementById('mCat').value = 'Opération Visibilité / Merch'; document.getElementById('mTitle').value = 'Mise en avant rayon GIAS + Photo preuve'; document.getElementById('mDesc').value = 'Vérifier la visibilité des produits en rayon et joindre obligatoirement une photo du PDV.'; }
+      else if (tp === 'ZERO_RET') { document.getElementById('mCat').value = 'Recouvrement & Zéro Retard'; document.getElementById('mTitle').value = 'Défi Zéro Retard de recouvrement cette semaine'; document.getElementById('mDesc').value = 'Suivre chaque dérogation proche de l’échéance et joindre le justificatif de règlement.'; }
     };
 
     if (document.getElementById('btnSendMission')) document.getElementById('btnSendMission').onclick = function() {
@@ -1711,7 +1905,14 @@ function launchBackOffice(user) {
     for (var i = 0; i < uboms.length; i++) uboms[i].onclick = function() {
       var mid = this.getAttribute('data-updboms'), pctVal = +document.getElementById('bopct_' + mid).value, noteVal = (document.getElementById('bonote_' + mid).value || '').trim();
       var all = loadList(MISSIONS_KEY), m = all.find(function(x){ return x.id === mid; });
-      if (m) { m.progressByUser = m.progressByUser || {}; m.progressByUser[user.id] = { pct: pctVal, stage: pctVal == 100 ? 'Clôturée' : pctVal + '%', note: noteVal, updatedAt: nowFR() }; saveList(MISSIONS_KEY, all); pushNotification([m.fromId], 'MISSION', '🎯 Avancement mission · ' + user.name, m.title + ' → ' + pctVal + '%', m.id, 'MISSIONS'); showToast('📡 Avancement mis à jour'); renderBO(); }
+      if (m) { m.progressByUser = m.progressByUser || {}; m.progressByUser[user.id] = { pct: pctVal, stage: pctVal == 100 ? 'Clôturée' : pctVal + '%', feedback: noteVal, note: noteVal, updatedAt: nowFR() }; saveList(MISSIONS_KEY, all); pushNotification([m.fromId], 'MISSION', '🎯 Avancement mission · ' + user.name, m.title + ' → ' + pctVal + '%', m.id, 'MISSIONS'); showToast('📡 Avancement mis à jour'); renderBO(); }
+    };
+    var vbmps = root.querySelectorAll('[data-viewbomphoto]');
+    for (var v = 0; v < vbmps.length; v++) vbmps[v].onclick = function() {
+      var parts = this.getAttribute('data-viewbomphoto').split('::');
+      var m = loadList(MISSIONS_KEY).find(function(x){ return x.id === parts[0]; });
+      var p = m && (m.progressByUser||{})[parts[1]];
+      if (p && p.photo) openPhotoPreviewModal('Photo terrain · ' + (p.pdvName || m.title), p.photo);
     };
     var crApps = root.querySelectorAll('[data-crapp]');
     for (var i = 0; i < crApps.length; i++) crApps[i].onclick = function() {
@@ -1754,6 +1955,10 @@ function launchBackOffice(user) {
       var listR = loadList(REPORTS_KEY), itemR = listR.find(function(x){ return x.id === rid; });
       if (itemR) { itemR.readBy = itemR.readBy || {}; itemR.readBy[user.id] = nowFR(); if (dirTxt) { itemR.directives = itemR.directives || []; itemR.directives.push({ from: user.name, text: dirTxt, at: nowFR() }); } saveList(REPORTS_KEY, listR); pushNotification([itemR.repId], 'RAPPORT', '✅ Rapport validé par ' + user.name, dirTxt || 'Rapport validé.', itemR.id, 'rep'); showToast('✅ Rapport validé !'); renderBO(); }
     };
+    var waReapps = root.querySelectorAll('[data-wareapp]');
+    for (var i = 0; i < waReapps.length; i++) waReapps[i].onclick = function() {
+      window.open('https://wa.me/?text=' + encodeURIComponent(this.getAttribute('data-wareapp')), '_blank');
+    };
     var rsks = root.querySelectorAll('[data-restock]');
     for (var i = 0; i < rsks.length; i++) rsks[i].onclick = function() {
       var key = this.getAttribute('data-restock'), adj = {};
@@ -1762,6 +1967,21 @@ function launchBackOffice(user) {
       localStorage.setItem(STOCK_ADJ_KEY, JSON.stringify(adj));
       if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(STOCK_ADJ_KEY, adj);
       showToast('✅ +30 cartons ajoutés !'); renderBO();
+    };
+    if (document.getElementById('btnDoTransfer')) document.getElementById('btnDoTransfer').onclick = function() {
+      var from = document.getElementById('trfFrom').value, to = document.getElementById('trfTo').value;
+      var fam = document.getElementById('trfFam').value, qty = Math.max(1, Number(document.getElementById('trfQty').value || 0));
+      if (from === to) return showToast('⚠️ Choisissez deux dépôts différents.');
+      var adj = {};
+      try { adj = JSON.parse(localStorage.getItem(STOCK_ADJ_KEY) || '{}'); } catch(e) {}
+      adj[from + '::' + fam] = Number(adj[from + '::' + fam] || 0) - qty;
+      adj[to + '::' + fam] = Number(adj[to + '::' + fam] || 0) + qty;
+      localStorage.setItem(STOCK_ADJ_KEY, JSON.stringify(adj));
+      if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(STOCK_ADJ_KEY, adj);
+      var trfs = loadList(STOCK_TRF_KEY);
+      trfs.unshift({ at: nowFR(), from: from, to: to, fam: fam, famLabel: (FAM_MAP[fam] ? FAM_MAP[fam].label : fam), qty: qty, by: user.name });
+      saveList(STOCK_TRF_KEY, trfs);
+      showToast('🔄 Transfert de ' + qty + ' ctn enregistré !'); renderBO();
     };
     if (document.getElementById('btnAddCli')) document.getElementById('btnAddCli').onclick = function() {
       var rid = document.getElementById('gRep').value, nm = (document.getElementById('gName').value || '').trim().toUpperCase();
@@ -1793,7 +2013,7 @@ boot();
   const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbzOnrP4oHMNDpCR48hdUv73WNIYh8qQ9IzrKuuDfNsEU3RKiNv3etm7S0KXexAsRS7Akw/exec";
   const SYNC_KEYS = [
     'excello_reports_v8','excello_missions_v8','excello_credits_v8','excello_notifs_v8',
-    'excello_pwd_req_v8','excello_stock_req_v8','excello_stock_adj_v8',
+    'excello_pwd_req_v8','excello_stock_req_v8','excello_stock_adj_v8','excello_stock_trf_v8',
     'excello_prime_cfg_v8','excello_prime_weights_v8','excello_auth_v8'
   ];
 
