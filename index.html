@@ -77,7 +77,7 @@ html,body{
 .auth-online-badge{display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;color:#15803D;border:1px solid #BBF7D0;padding:3px 10px;border-radius:99px;font:700 11px sans-serif}
 .auth-head{text-align:center;margin-bottom:18px}
 .gias-brand-box{display:inline-flex;align-items:center;gap:12px;background:#fff;padding:10px 18px;border-radius:18px;border:1px solid rgba(226,232,240,.9);box-shadow:0 10px 25px rgba(7,30,61,.12)}
-.gias-brand-mini{display:inline-flex;align-items:center;gap:8px;background:#fff;padding:4px 11px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.gias-brand-mini{display:inline-flex;align-items:center;gap:8px;background:#fff;padding:4px 11px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.16);cursor:pointer}
 .slogan-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F5A623 0%,#FFD166 50%,#F59E0B 100%);color:#071E3D;padding:5px 14px;border-radius:99px;font:800 11.5px sans-serif;letter-spacing:.35px;box-shadow:0 6px 16px rgba(245,166,35,.38)}
 .auth-title{margin:8px 0 3px;font:800 23px inherit;color:var(--navy);letter-spacing:-0.02em}
 .auth-sub{font-size:12.5px;color:var(--mut);font-weight:600}
@@ -112,12 +112,13 @@ header small{display:block;color:#CBE0F8;font-size:12px;margin-top:1px}
 main{padding:14px 12px 108px;max-width:1100px;margin:0 auto}
 main.mobile-mode{max-width:650px}
 
-nav.mob-dock{position:fixed;bottom:10px;left:10px;right:10px;max-width:640px;margin:0 auto;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:20px;display:flex;z-index:25;overflow:hidden;box-shadow:0 16px 40px rgba(7,30,61,.18), 0 0 0 1px rgba(7,30,61,.05)}
-nav.mob-dock button{flex:1;border:0;background:none;padding:8px 2px 9px;min-height:58px;font:700 10px inherit;color:var(--mut);cursor:pointer;position:relative;transition:all .18s ease}
+nav.mob-dock{position:fixed;bottom:10px;left:10px;right:10px;max-width:640px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:20px;display:flex;z-index:30;overflow-x:auto;-webkit-overflow-scrolling:touch;box-shadow:0 16px 40px rgba(7,30,61,.22), 0 0 0 1px rgba(7,30,61,.06)}
+nav.mob-dock::-webkit-scrollbar{display:none}
+nav.mob-dock button{flex:1 0 auto;min-width:58px;border:0;background:none;padding:8px 4px 9px;min-height:58px;font:700 10px inherit;color:var(--mut);cursor:pointer;position:relative;transition:all .18s ease;white-space:nowrap}
 nav.mob-dock button span.ico{display:block;font-size:16px;margin-bottom:2px;transition:transform .18s ease}
 nav.mob-dock button.on{color:var(--navy);box-shadow:inset 0 3px 0 var(--gold);background:linear-gradient(180deg,rgba(245,166,35,.15),transparent)}
 nav.mob-dock button.on span.ico{transform:scale(1.14)}
-.badge-nav{position:absolute;top:4px;right:10%;background:#DC2626;color:#fff;font:800 9.5px sans-serif;padding:1px 5px;border-radius:99px}
+.badge-nav{position:absolute;top:4px;right:8%;background:#DC2626;color:#fff;font:800 9.5px sans-serif;padding:1px 5px;border-radius:99px}
 .bo-mob-dock{display:none}
 
 .card{background:rgba(255,255,255,.97);border-radius:18px;padding:15px 16px;margin-bottom:11px;border:1px solid rgba(226,232,240,.9);box-shadow:0 10px 26px -8px rgba(7,30,61,.1), 0 2px 6px rgba(7,30,61,.04);animation:fadeSlideUp .26s cubic-bezier(.16,1,.3,1);transition:transform .16s ease, box-shadow .16s ease}
@@ -226,8 +227,8 @@ table.bo-tbl tr:hover{background:#F8FAFC}
   .auth-split{padding:16px 12px 24px;align-items:flex-start}
   .auth-card{padding:20px 16px 22px;border-radius:22px;margin-top:4px}
   .role-tab{font-size:11px;padding:8px 3px}
-  .bo-mob-dock{display:flex}
-  .bo-desktop-tabs{display:none}
+  .bo-mob-dock{display:flex !important}
+  .bo-desktop-tabs{display:none !important}
 }
 @media(max-width:520px){
   .btn-grid{grid-template-columns:1fr}
@@ -547,20 +548,17 @@ function getDirectManagerForRep(repId) {
 function getNextEscalationRecipients(role, zone, amount) {
   var cdzId = getCDZForZone(zone);
   if (role === 'REP') {
-    // Le représentant envoie STRICTEMENT à son Chef de Zone (Niv. 4)
     return cdzId ? [cdzId] : ['MCV'];
   }
   if (role === 'CDZ') {
-    // Après pré-validation du CDZ, escalade en cascade vers MCV / DC (et DG si > 1500 DT)
     return amount > 1500 ? ['MCV', 'DC', 'DG'] : ['MCV', 'DC'];
   }
   if (role === 'MCV' || role === 'DC') {
-    return amount > 1500 ? ['DG'] : ['DG'];
+    return ['DG'];
   }
   return ['DG'];
 }
 function getSupervisorsForRep(repId) {
-  // Conservé en compatibilité : cible en priorité le CDZ de la zone uniquement
   return getDirectManagerForRep(repId);
 }
 function getUserNotifications(userId) {
@@ -1047,7 +1045,7 @@ function launchRepApp(user) {
   function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch(e) {} updBadges(); showToast('✅ Saisie enregistrée'); }
 
   var root = document.getElementById('root');
-  root.innerHTML = '<header><div class="brand-bar"><div class="gias-brand-mini">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
+  root.innerHTML = '<header><div class="brand-bar"><div class="gias-brand-mini" id="repHomeLogo" title="Retour à l\'accueil">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
     + '<div class="hdr-actions"><span class="slogan-pill" style="font-size:10.5px;padding:3px 9px">★ GDI J’y crois</span>'
     + '<button class="notif-bell-btn" id="btnNotifRep"><span class="bell-ico">🔔</span><span class="notif-pill-cnt" id="ntfCntRep">0</span></button>'
     + '<button class="chip" id="btnChgPwRep" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
@@ -1061,6 +1059,7 @@ function launchRepApp(user) {
     + '<button id="n5"><span class="ico">📦</span>Stock<i class="badge-nav" id="stbdg" style="display:none">0</i></button>'
     + '<button id="n6"><span class="ico">📊</span>10 Fam.</button><button id="n7"><span class="ico">📤</span>Rapport<i class="badge-nav" id="rbdg" style="display:none">0</i></button></nav>';
 
+  document.getElementById('repHomeLogo').onclick = function() { nav('home'); };
   document.getElementById('btnOut').onclick = logout;
   document.getElementById('btnChgPwRep').onclick = function() { openChangeOwnPasswordModal(user); };
   document.getElementById('btnNotifRep').onclick = function() { nav('notif'); };
@@ -1343,7 +1342,6 @@ function launchRepApp(user) {
       var cliObj = D.c.find(function(x){ return x[0] === cid; }), listC = loadList(CREDITS_KEY), cidNew = 'CRD-' + Date.now();
       listC.unshift({ id:cidNew, repId:user.id, repName:D.rep, zone:D.zone, clientId:cid, clientName:cliObj?cliObj[1]:cid, amount:amt, payMode:mode, days:diffDaysISO(cDate,dDate), createdDateISO:cDate, dueDateISO:dDate, status:'PENDING', settled:false, approvals:[], createdAt:nowFR() });
       saveList(CREDITS_KEY, listC);
-      // Notification hiérarchique stricte : uniquement le Chef de Zone de cette zone
       pushNotification(getDirectManagerForRep(user.id), 'CREDIT', '💳 Nouvelle dérogation (' + fm(amt) + ' DT) · Zone ' + D.zone, D.rep + ' · ' + (cliObj?cliObj[1]:cid), cidNew, 'CREDIT');
       showToast('📨 Demande transmise à votre Chef de Zone !'); credv();
     };
@@ -1360,7 +1358,6 @@ function launchRepApp(user) {
         cr.settled = true;
         cr.settlement = { mode: pMode, ref: refVal, photo: pData, at: nowFR(), by: D.rep };
         saveList(CREDITS_KEY, listC);
-        // Notification hiérarchique stricte : uniquement le Chef de Zone
         pushNotification(getDirectManagerForRep(user.id), 'CREDIT', '✅ Règlement encaissé · ' + cr.clientName, fm(cr.amount) + ' DT · ' + pMode + ' N° ' + refVal, cr.id, 'CREDIT');
         showToast('✅ Dérogation soldée avec justificatif !');
         credv();
@@ -1390,7 +1387,6 @@ function launchRepApp(user) {
         mObj.progressByUser = mObj.progressByUser || {};
         mObj.progressByUser[user.id] = { pct:pct, stage:pct==100?'Clôturée':pct+'%', updatedAt:nowFR() };
         saveList(MISSIONS_KEY, all);
-        // Notifie uniquement l'émetteur de la mission et le CDZ de la zone
         pushNotification([mObj.fromId].concat(getDirectManagerForRep(user.id)), 'MISSION', '🎯 Avancement mission · ' + D.rep, mObj.title + ' → ' + pct + '%', mObj.id, 'MISSIONS');
         updBadges(); showToast('Avancement mis à jour'); misv();
       }
@@ -1407,7 +1403,6 @@ function launchRepApp(user) {
     var uBtns = app.querySelectorAll('[data-urgstk]');
     for (var i = 0; i < uBtns.length; i++) uBtns[i].onclick = function() {
       var code = this.getAttribute('data-urgstk');
-      // Alerte stock ciblée : Gestionnaire + Chef de Zone de cette zone
       pushNotification(['GES'].concat(getDirectManagerForRep(user.id)), 'STOCK', '🚨 Urgence réapprovisionnement · ' + D.depot, D.rep + ' signale un stock critique sur ' + code, '', 'STOCK');
       showToast('🚨 Alerte stock transmise au Gestionnaire et à votre Chef de Zone !');
     };
@@ -1431,7 +1426,6 @@ function launchRepApp(user) {
       var listR = loadList(REPORTS_KEY), rIdNew = 'REP-' + Date.now();
       listR.unshift({ id:rIdNew, repId:user.id, repName:D.rep, zone:D.zone, depot:D.depot, dateFR:fd(repDate), sentAt:nowFR(), visites:ds.vis, commandes:ds.cmd, kgJour:ds.kg, text:txt, readBy:{}, directives:[] });
       saveList(REPORTS_KEY, listR);
-      // Notification hiérarchique stricte : uniquement le Chef de Zone
       pushNotification(getDirectManagerForRep(user.id), 'RAPPORT', '📊 Nouveau rapport · ' + D.rep, ds.vis + ' visites, +' + fm1(ds.kg) + ' kg', rIdNew, 'REPORTS');
       showToast('🚀 Rapport transmis à votre Chef de Zone (' + cdzId + ') !');
     };
@@ -1507,7 +1501,7 @@ function launchBackOffice(user) {
     var uNotifs = getUserNotifications(user.id).filter(function(x) { return !(x.readBy || {})[user.id]; }).length;
     var pwdReqs = loadList(PWD_REQ_KEY).filter(function(x) { return x.status === 'EN_ATTENTE'; });
 
-    var h = '<header><div class="brand-bar"><div class="gias-brand-mini">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
+    var h = '<header><div class="brand-bar"><div class="gias-brand-mini" id="boHomeLogo" title="Retour à l\'accueil">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
       + '<div class="hdr-actions"><span class="slogan-pill" style="font-size:10.5px;padding:3px 9px">★ GDI J’y crois</span>'
       + '<button class="notif-bell-btn' + (uNotifs > 0 ? ' has-unread' : '') + '" id="btnNotifBO"><span class="bell-ico">🔔</span><span class="notif-pill-cnt">' + uNotifs + '</span></button>'
       + '<button class="chip" id="btnChgPwBO" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
@@ -1651,8 +1645,28 @@ function launchBackOffice(user) {
     }
 
     h += '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois »</div></main>';
+
+    // === BARRE DE NAVIGATION MOBILE POUR LE BACK-OFFICE ===
+    h += '<nav class="mob-dock bo-mob-dock">';
+    if (!isAdminIT) {
+      h += '<button class="' + (boTab == 'EXEC' ? 'on' : '') + '" data-bt="EXEC"><span class="ico">🏠</span>Accueil</button>';
+      h += '<button class="' + (boTab == 'KPI_MOIS' ? 'on' : '') + '" data-bt="KPI_MOIS"><span class="ico">📈</span>KPI</button>';
+      if (isSupervisor) {
+        h += '<button class="' + (boTab == 'REPORTS' ? 'on' : '') + '" data-bt="REPORTS"><span class="ico">📥</span>Rapports' + (unreadReports > 0 ? '<i class="badge-nav">' + unreadReports + '</i>' : '') + '</button>';
+        h += '<button class="' + (boTab == 'MISSIONS' ? 'on' : '') + '" data-bt="MISSIONS"><span class="ico">🎯</span>Missions' + (openInboxCount > 0 ? '<i class="badge-nav">' + openInboxCount + '</i>' : '') + '</button>';
+        h += '<button class="' + (boTab == 'CREDIT' ? 'on' : '') + '" data-bt="CREDIT"><span class="ico">💳</span>Crédit' + (pendingCredits > 0 ? '<i class="badge-nav">' + pendingCredits + '</i>' : '') + '</button>';
+        h += '<button class="' + (boTab == 'PRIMES' ? 'on' : '') + '" data-bt="PRIMES"><span class="ico">🏆</span>Primes</button>';
+      }
+      h += '<button class="' + (boTab == 'STOCK' ? 'on' : '') + '" data-bt="STOCK"><span class="ico">🚨</span>Stock' + (stockAlerts.length > 0 ? '<i class="badge-nav">' + stockAlerts.length + '</i>' : '') + '</button>';
+      h += '<button class="' + (boTab == 'REPS' ? 'on' : '') + '" data-bt="REPS"><span class="ico">👥</span>Équipe</button>';
+    }
+    if (isAdminGES || (user.level >= 1 && user.level <= 3)) h += '<button class="' + (boTab == 'GES' ? 'on' : '') + '" data-bt="GES"><span class="ico">⚙️</span>Gestion</button>';
+    if (isAdminIT || user.role === 'DG') h += '<button class="' + (boTab == 'IT' ? 'on' : '') + '" data-bt="IT"><span class="ico">🔐</span>IT' + (pwdReqs.length > 0 ? '<i class="badge-nav">' + pwdReqs.length + '</i>' : '') + '</button>';
+    h += '</nav>';
+
     root.innerHTML = h;
 
+    document.getElementById('boHomeLogo').onclick = function() { boTab = isAdminIT ? 'IT' : (isAdminGES ? 'GES' : 'EXEC'); renderBO(); window.scrollTo(0, 0); };
     document.getElementById('btnOutBO').onclick = logout;
     document.getElementById('btnChgPwBO').onclick = function() { openChangeOwnPasswordModal(user); };
     document.getElementById('btnNotifBO').onclick = function() { boTab = 'NOTIF'; renderBO(); };
@@ -1709,10 +1723,8 @@ function launchBackOffice(user) {
       cr.approvals.push({ byId: user.id, byName: user.name, role: user.role, level: user.level, at: nowFR() });
       saveList(CREDITS_KEY, listC);
       if (canApp) {
-        // Validation finale : notifie le représentant et son Chef de Zone
         pushNotification([cr.repId].concat(getDirectManagerForRep(cr.repId)), 'CREDIT', '✅ Dérogation Validée (' + fm(cr.amount) + ' DT)', user.name + ' · ' + cr.clientName, cr.id, 'cred');
       } else {
-        // Escalade en cascade : notifie le niveau supérieur requis + le représentant
         var nextTargets = getNextEscalationRecipients(user.role, cr.zone, Number(cr.amount));
         pushNotification(nextTargets, 'CREDIT', '🔼 Escalade Dérogation (' + fm(cr.amount) + ' DT) · Zone ' + cr.zone, 'Pré-validée par ' + user.name + ' · ' + cr.clientName, cr.id, 'CREDIT');
         pushNotification([cr.repId], 'CREDIT', '👍 Dérogation Pré-validée par ' + user.name, 'Transmise au niveau supérieur pour validation finale · ' + cr.clientName, cr.id, 'cred');
