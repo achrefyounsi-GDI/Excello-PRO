@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="EXCELLO PRO">
 <link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <title>EXCELLO PRO · ERP Terrain, Crédit & Pilotage Direction</title>
 <style>
 :root{
@@ -171,6 +172,44 @@ nav.mob-dock button.on span.ico{transform:scale(1.14)}
 .day-cell b{display:block;font:800 16px inherit}
 .day-cell span{font-size:10.5px;color:#E0F2FE}
 
+.briefing-banner{background:linear-gradient(135deg,#071E3D 0%,#0E4A7B 100%);color:#fff;border-radius:16px;padding:13px 16px;margin-bottom:12px;border-left:5px solid var(--gold);box-shadow:var(--shadow)}
+.briefing-title{font:800 11.5px sans-serif;text-transform:uppercase;letter-spacing:.6px;color:#FFD166;margin-bottom:4px}
+.briefing-text{font-size:13px;color:#F1F5F9;line-height:1.5}
+
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:11px;margin-bottom:12px}
+.chart-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.chart-bar-lbl{width:80px;font-weight:700;color:var(--navy);flex:none}
+.chart-bar-track{flex:1;height:14px;background:#E2E8F0;border-radius:99px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0E3B75,#0E7C86)}
+.chart-bar-val{width:72px;text-align:right;font-weight:700;color:var(--navy2);flex:none}
+
+/* === CHAT PRIVÉ PRO (LISTE DISCUSSIONS, PHOTOS, FICHIERS & TEMPS RÉEL) === */
+.chat-conv-list{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto;padding-right:2px}
+.chat-conv-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;border:1px solid var(--ln);background:#F8FAFC;cursor:pointer;transition:all .15s ease;text-align:left;width:100%}
+.chat-conv-item:hover{background:#EFF6FF;border-color:#93C5FD}
+.chat-conv-item.active{background:linear-gradient(135deg,#071E3D,#0E3B75);color:#fff;border-color:#071E3D}
+.chat-conv-item.has-unread:not(.active){background:#FFFBEB;border-left:4px solid #DC2626;border-color:#FCD34D}
+.chat-conv-item.active .sub{color:#CBE0F8}
+.chat-unread-pill{background:#DC2626;color:#fff;border-radius:99px;padding:2px 7px;font:800 10.5px sans-serif;flex:none}
+.chat-wrap{display:flex;flex-direction:column;gap:8px}
+.chat-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--ln)}
+.chat-box{background:#F1F5F9;border:1px solid var(--ln);border-radius:14px;padding:12px;max-height:380px;min-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.chat-bubble{max-width:84%;padding:9px 12px;border-radius:15px;font-size:13px;line-height:1.4;word-wrap:break-word;position:relative;box-shadow:0 2px 6px rgba(7,30,61,.06)}
+.chat-me{align-self:flex-end;background:linear-gradient(135deg,#071E3D,#0E3B75);color:#fff;border-bottom-right-radius:4px}
+.chat-them{align-self:flex-start;background:#fff;color:var(--tx);border:1px solid var(--ln);border-bottom-left-radius:4px}
+.chat-meta{font-size:10px;opacity:.75;margin-top:4px;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.chat-img{max-width:220px;max-height:190px;border-radius:10px;margin-top:6px;display:block;cursor:pointer;border:1px solid rgba(255,255,255,.35)}
+.chat-file-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none}
+.chat-me .chat-file-pill{background:rgba(255,255,255,.16);color:#FFD166;border:1px solid rgba(255,255,255,.25)}
+.chat-them .chat-file-pill{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.chat-attach-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.chat-tool-btn{display:inline-flex;align-items:center;gap:4px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:6px 10px;font:700 12px inherit;color:var(--navy);cursor:pointer}
+.chat-tool-btn:hover{background:#EFF6FF;border-color:#93C5FD}
+.chat-pending-box{background:#FFFBEB;border:1px dashed #F59E0B;border-radius:10px;padding:6px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.note-card{border-left:5px solid var(--teal);background:#fff}
+.note-card.note-due{border-left-color:#DC2626;background:linear-gradient(180deg,#FEF2F2,#FFFFFF)}
+.note-card.note-done{border-left-color:#16A34A;opacity:.85}
+
 input[type=search],input[type=number],input[type=date],input[type=text],input[type=password],input[type=file],textarea,select{width:100%;padding:11px 12px;border:1.5px solid var(--ln);border-radius:10px;font-size:14px;font-family:inherit;background:#FFFBEB;color:var(--navy);font-weight:600;min-height:42px}
 input[type=search]{background:#fff;color:var(--tx);font-weight:400;margin-bottom:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:9px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
@@ -236,6 +275,27 @@ table.bo-tbl tr:hover{background:#F8FAFC}
 .auth-pwa-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed #CBD5E1}
 .proof-box{background:#F8FAFC;border:1.5px dashed #94A3B8;border-radius:12px;padding:10px;margin-top:8px}
 .proof-thumb{max-width:100%;max-height:110px;border-radius:8px;border:1px solid #CBD5E1;margin-top:6px;display:block;cursor:pointer}
+
+/* === PODIUM TOP 3 CHAMPIONS & MODE SOMBRE === */
+.podium-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;align-items:end}
+.podium-card{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);border:1px solid var(--ln);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:var(--shadow);position:relative}
+.podium-1{border-top:5px solid #F59E0B;background:linear-gradient(180deg,#FEFCE8 0%,#FFFFFF 65%);transform:translateY(-4px)}
+.podium-2{border-top:5px solid #94A3B8;background:linear-gradient(180deg,#F1F5F9 0%,#FFFFFF 65%)}
+.podium-3{border-top:5px solid #B45309;background:linear-gradient(180deg,#FFFBEB 0%,#FFFFFF 65%)}
+.podium-medal{font-size:24px;line-height:1;margin-bottom:4px}
+.podium-name{font:800 12.5px inherit;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podium-val{font:800 16px inherit;color:var(--navy2);margin:3px 0}
+.podium-sub{font-size:10.5px;color:var(--mut)}
+.theme-toggle-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;padding:4px 9px;border-radius:99px;font:700 11.5px sans-serif;cursor:pointer}
+
+body.dark-mode{--bg:#0B1120;--card:#131C31;--tx:#E2E8F0;--mut:#94A3B8;--ln:#24324E;background-image:radial-gradient(at 12% 0%, rgba(245,166,35,.06) 0px, transparent 48%),radial-gradient(at 88% 8%, rgba(14,124,134,.10) 0px, transparent 52%)}
+body.dark-mode .card,body.dark-mode .kpi,body.dark-mode .filter-panel,body.dark-mode .tbl-wrap,body.dark-mode .podium-card,body.dark-mode .tier-card,body.dark-mode .chat-box,body.dark-mode .chat-them,body.dark-mode .chat-conv-item,body.dark-mode nav.mob-dock{background:#131C31;color:#E2E8F0;border-color:#24324E}
+body.dark-mode .nm,body.dark-mode h2,body.dark-mode .chart-bar-lbl,body.dark-mode .podium-name,body.dark-mode label{color:#F8FAFC}
+body.dark-mode .kpi b,body.dark-mode .obj,body.dark-mode .podium-val{color:#FFD166}
+body.dark-mode table.bo-tbl tr:hover{background:#1C2844}
+body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:#0F172A;color:#F8FAFC;border-color:#334155}
+body.dark-mode .chip:not(.on):not(.qbtn){background:#1E293B;color:#E2E8F0;border-color:#334155}
+body.dark-mode .chat-conv-item.active{background:linear-gradient(135deg,#0E3B75,#0E7C86)}
 
 @media(max-width:860px){
   .auth-split{padding:16px 12px 24px;align-items:flex-start}
@@ -340,6 +400,7 @@ var EXCELLO = {
       var caHist = prio === 'A' ? Math.round(4500 + rnd() * 7500) : (prio === 'B' ? Math.round(1400 + rnd() * 2200) : Math.round(350 + rnd() * 800));
       var octKg = Math.round(kgObj * (0.7 + rnd() * 0.4) * 10) / 10;
       var novKg = Math.round(kgObj * (0.75 + rnd() * 0.45) * 10) / 10;
+      var phone = '5' + (Math.floor(rnd() * 8) + 1) + ('000000' + Math.floor(rnd() * 999999)).slice(-6);
 
       var hasOrd = (ci % 2 === 0) || (prio === 'A' && ci !== 3);
       var kgReal = 0, lastDt = '22/11/2026';
@@ -370,7 +431,7 @@ var EXCELLO = {
         totFams += nF;
         orders.push({ cid: ccode, cname: cname, pdv: pdv, date: lastDt, nFac: 1, ca: ordDt, kg: kgReal, nFam: nF, lines: lines });
       }
-      clients.push([ccode, cname, city, caHist, kgReal, kgObj, prio, lastDt, pdv, recos, octKg, novKg]);
+      clients.push([ccode, cname, city, caHist, kgReal, kgObj, prio, lastDt, pdv, recos, octKg, novKg, phone]);
     }
 
     EXCELLO.reps[rid] = {
@@ -418,6 +479,9 @@ var CREDIT_ELIG_K  = 'excello_credit_elig_v8';
 var NOTIFS_KEY     = 'excello_notifs_v8';
 var PRIME_CFG_KEY  = 'excello_prime_cfg_v8';
 var PRIME_W_KEY    = 'excello_prime_weights_v8';
+var CHAT_KEY       = 'excello_chat_v8';
+var NOTES_KEY      = 'excello_notes_v8';
+var AUDIT_KEY      = 'excello_audit_v8';
 
 function loadAuthStore() {
   var store = {};
@@ -438,6 +502,16 @@ function loadList(key) { try { return JSON.parse(localStorage.getItem(key) || '[
 function saveList(key, arr) {
   try { localStorage.setItem(key, JSON.stringify(arr)); } catch(e) {}
   if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(key, arr);
+}
+function getDueNotesCount(userId) {
+  var td = todayISO();
+  return loadList(NOTES_KEY).filter(function(n) { return n.userId === userId && !n.done && n.remindDate && n.remindDate <= td; }).length;
+}
+function logAudit(user, action, detail) {
+  var logs = loadList(AUDIT_KEY);
+  logs.unshift({ id: 'LOG-' + Date.now(), at: nowFR(), userId: user ? user.id : 'SYS', userName: user ? user.name : 'Système', action: action, detail: detail || '' });
+  if (logs.length > 150) logs = logs.slice(0, 150);
+  saveList(AUDIT_KEY, logs);
 }
 function pushNotification(recipients, category, title, body, refId, targetTab) {
   var list = loadList(NOTIFS_KEY);
@@ -464,6 +538,301 @@ function pushNotification(recipients, category, title, body, refId, targetTab) {
     }
   }
 }
+
+// === MESSAGERIE INTERNE PROFESSIONNELLE (LISTE DISCUSSIONS, PHOTOS, FICHIERS & FUSION CLOUD) ===
+var _chatPendingAttach = null; // { kind: 'image'|'file', name, mime, dataUrl }
+
+function getUnreadChatCount(userId) {
+  return loadList(CHAT_KEY).filter(function(m) { return m.toId === userId && !m.read; }).length;
+}
+function mergeChatLists(localArr, remoteArr) {
+  var map = {};
+  (localArr || []).forEach(function(m) { if (m && m.id) map[m.id] = m; });
+  (remoteArr || []).forEach(function(m) {
+    if (!m || !m.id) return;
+    if (!map[m.id]) {
+      map[m.id] = m;
+    } else if (m.read && !map[m.id].read) {
+      map[m.id].read = true;
+    }
+  });
+  var merged = Object.values(map).sort(function(a, b) { return (a.ts || 0) - (b.ts || 0); });
+  if (merged.length > 250) merged = merged.slice(-250);
+  return merged;
+}
+function renderChatPanel(user, selectedPeerId) {
+  var peers = EXCELLO.users.filter(function(u) { return u.id !== user.id; });
+  var allMsgs = loadList(CHAT_KEY);
+
+  // Construire la liste des discussions triées : non lus d'abord, puis plus récents
+  var peerStats = peers.map(function(p) {
+    var pMsgs = allMsgs.filter(function(m) {
+      return (m.fromId === user.id && m.toId === p.id) || (m.fromId === p.id && m.toId === user.id);
+    }).sort(function(a, b) { return (a.ts || 0) - (b.ts || 0); });
+    var unread = pMsgs.filter(function(m) { return m.fromId === p.id && m.toId === user.id && !m.read; }).length;
+    var last = pMsgs.length > 0 ? pMsgs[pMsgs.length - 1] : null;
+    return { peer: p, unread: unread, last: last, count: pMsgs.length };
+  });
+
+  var activeConvs = peerStats.filter(function(s) { return s.count > 0; }).sort(function(a, b) {
+    if (b.unread !== a.unread) return b.unread - a.unread;
+    return ((b.last && b.last.ts) || 0) - ((a.last && a.last.ts) || 0);
+  });
+
+  var activePeer = selectedPeerId || (activeConvs[0] ? activeConvs[0].peer.id : (peers[0] ? peers[0].id : ''));
+  var activePeerObj = peers.find(function(p) { return p.id === activePeer; }) || peers[0];
+  var conv = allMsgs.filter(function(m) {
+    return (m.fromId === user.id && m.toId === activePeer) || (m.fromId === activePeer && m.toId === user.id);
+  }).sort(function(a, b) { return (a.ts || 0) - (b.ts || 0); });
+
+  var totalUnread = allMsgs.filter(function(m) { return m.toId === user.id && !m.read; }).length;
+
+  var h = '<h2>💬 Messagerie Interne Privée (' + (totalUnread > 0 ? totalUnread + ' non lu(s)' : 'À jour') + ')</h2>'
+    + '<div class="card" style="padding:12px 14px">'
+    + '<div class="row" style="margin-bottom:8px"><div class="nm" style="flex:1;font-size:13.5px">🗂️ Mes discussions (' + activeConvs.length + ')</div>'
+    + '<button type="button" class="chip qbtn" id="btnRefreshChat" style="min-height:30px;padding:4px 10px">🔄 Actualiser</button></div>';
+
+  if (activeConvs.length === 0) {
+    h += '<div class="sub" style="padding:6px 2px">Aucune conversation démarrée pour le moment. Sélectionnez un contact ci-dessous.</div>';
+  } else {
+    h += '<div class="chat-conv-list">';
+    activeConvs.forEach(function(st) {
+      var isAct = st.peer.id === activePeer;
+      var lastTxt = st.last ? (st.last.text || (st.last.attach ? (st.last.attach.kind === 'image' ? '📷 Photo' : '📎 ' + (st.last.attach.name || 'Fichier')) : '')) : '';
+      if (lastTxt.length > 48) lastTxt = lastTxt.slice(0, 48) + '…';
+      var dirPref = st.last && st.last.fromId === user.id ? 'Vous : ' : '';
+      h += '<button type="button" class="chat-conv-item' + (isAct ? ' active' : '') + (st.unread > 0 ? ' has-unread' : '') + '" data-openconv="' + esc(st.peer.id) + '">'
+        + '<div class="grow" style="min-width:0">'
+        + '<div class="nm" style="color:' + (isAct ? '#fff' : 'var(--navy)') + '">' + esc(st.peer.name) + ' <span style="font-weight:400;opacity:.75;font-size:11px">(' + esc(st.peer.zone) + ')</span></div>'
+        + '<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(dirPref + lastTxt) + '</div>'
+        + '</div>'
+        + '<div style="text-align:right;flex:none">'
+        + (st.unread > 0 ? '<span class="chat-unread-pill">' + st.unread + '</span>' : '<span class="sub" style="font-size:10px">' + esc((st.last && st.last.at ? st.last.at.slice(11, 16) : '')) + '</span>')
+        + '</div></button>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card chat-wrap">'
+    + '<div class="chat-head-bar">'
+    + '<div style="flex:1;min-width:190px"><div class="sub" style="color:var(--teal);font-weight:700">🔒 Discussion 1-à-1 avec :</div>'
+    + '<select id="chatPeerSel" style="margin-top:4px">' + peers.map(function(p) {
+        var uCnt = allMsgs.filter(function(m){ return m.fromId === p.id && m.toId === user.id && !m.read; }).length;
+        return '<option value="' + esc(p.id) + '"' + (p.id === activePeer ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.zone) + ')' + (uCnt > 0 ? ' [' + uCnt + ' non lu(s)]' : '') + '</option>';
+      }).join('') + '</select></div>'
+    + '</div>'
+    + '<div class="chat-box" id="chatBoxScroll">';
+
+  if (conv.length === 0) {
+    h += '<div class="empty" style="margin:auto">Aucun message avec <b>' + esc(activePeerObj ? activePeerObj.name : 'ce contact') + '</b>.<br>Envoyez un texte, une 📷 photo ou un 📎 fichier ci-dessous.</div>';
+  } else {
+    conv.forEach(function(m) {
+      var isMe = m.fromId === user.id;
+      var bodyHtml = '';
+      if (m.text) bodyHtml += '<div>' + esc(m.text) + '</div>';
+      if (m.attach && m.attach.dataUrl) {
+        if (m.attach.kind === 'image') {
+          bodyHtml += '<img src="' + m.attach.dataUrl + '" class="chat-img" data-chatimg="' + esc(m.id) + '" alt="' + esc(m.attach.name || 'Photo') + '">';
+        } else {
+          bodyHtml += '<a class="chat-file-pill" href="' + m.attach.dataUrl + '" download="' + esc(m.attach.name || 'fichier') + '">📎 ' + esc(m.attach.name || 'Télécharger le fichier') + '</a>';
+        }
+      }
+      h += '<div class="chat-bubble ' + (isMe ? 'chat-me' : 'chat-them') + '">'
+        + bodyHtml
+        + '<div class="chat-meta">' + esc(m.at || '') + (isMe ? (m.read ? ' · Vu ✓✓' : ' · Envoyé ✓') : '') + '</div></div>';
+    });
+  }
+  h += '</div>';
+
+  if (_chatPendingAttach) {
+    h += '<div class="chat-pending-box"><span>' + (_chatPendingAttach.kind === 'image' ? '📷' : '📎') + ' <b>' + esc(_chatPendingAttach.name) + '</b> prêt à envoyer</span>'
+      + '<button type="button" class="chip" id="btnClearAttach" style="padding:2px 8px;min-height:24px;color:#DC2626">✕ Retirer</button></div>';
+  }
+
+  h += '<div class="chat-attach-bar">'
+    + '<label class="chat-tool-btn" style="margin:0">📷 Photo<input type="file" id="chatPhotoInput" accept="image/*" style="display:none"></label>'
+    + '<label class="chat-tool-btn" style="margin:0">📎 Fichier<input type="file" id="chatFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,image/*" style="display:none"></label>'
+    + '<span class="sub" style="margin-left:auto">Sync auto : 5 s</span>'
+    + '</div>'
+    + '<div class="row" style="margin-top:2px">'
+    + '<input type="text" id="chatMsgInput" placeholder="Écrire un message privé..." style="flex:1">'
+    + '<button class="main wa-btn" id="btnSendChat" style="width:auto;margin:0;padding:10px 16px">Envoyer ➤</button>'
+    + '</div></div>';
+  return h;
+}
+function bindChatEvents(container, user, getPeer, setPeer, rerenderFn) {
+  function openPeerConv(pid) {
+    setPeer(pid);
+    _chatPendingAttach = null;
+    var msgs = loadList(CHAT_KEY), chg = false;
+    msgs.forEach(function(m){ if (m.fromId === pid && m.toId === user.id && !m.read) { m.read = true; chg = true; } });
+    if (chg) saveList(CHAT_KEY, msgs);
+    rerenderFn();
+  }
+
+  var convBtns = container.querySelectorAll('[data-openconv]');
+  for (var c = 0; c < convBtns.length; c++) convBtns[c].onclick = function() {
+    openPeerConv(this.getAttribute('data-openconv'));
+  };
+
+  var sel = container.querySelector('#chatPeerSel');
+  if (sel) sel.onchange = function() {
+    openPeerConv(this.value);
+  };
+
+  var btnRef = container.querySelector('#btnRefreshChat');
+  if (btnRef) btnRef.onclick = function() {
+    if (typeof window._forcePullFromSheets === 'function') {
+      window._forcePullFromSheets();
+      showToast('🔄 Messages actualisés !');
+    } else {
+      rerenderFn();
+    }
+  };
+
+  var activePeer = getPeer();
+  if (activePeer) {
+    var msgsR = loadList(CHAT_KEY), chgR = false;
+    msgsR.forEach(function(m){ if (m.fromId === activePeer && m.toId === user.id && !m.read) { m.read = true; chgR = true; } });
+    if (chgR) saveList(CHAT_KEY, msgsR);
+  }
+  var box = container.querySelector('#chatBoxScroll');
+  if (box) box.scrollTop = box.scrollHeight;
+
+  var pInp = container.querySelector('#chatPhotoInput');
+  if (pInp) pInp.onchange = function() {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    compressImageToDataUrl(f, function(dataUrl) {
+      _chatPendingAttach = { kind: 'image', name: f.name || 'photo.jpg', mime: 'image/jpeg', dataUrl: dataUrl };
+      rerenderFn();
+    });
+  };
+  var fInp = container.querySelector('#chatFileInput');
+  if (fInp) fInp.onchange = function() {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 400 * 1024) {
+      showToast('⚠️ Fichier trop volumineux (max 400 Ko pour Google Sheets).');
+      return;
+    }
+    var r = new FileReader();
+    r.onload = function(ev) {
+      var isImg = (f.type || '').indexOf('image/') === 0;
+      _chatPendingAttach = { kind: isImg ? 'image' : 'file', name: f.name || 'document', mime: f.type || 'application/octet-stream', dataUrl: ev.target.result };
+      rerenderFn();
+    };
+    r.readAsDataURL(f);
+  };
+  var clrBtn = container.querySelector('#btnClearAttach');
+  if (clrBtn) clrBtn.onclick = function() { _chatPendingAttach = null; rerenderFn(); };
+
+  var imgEls = container.querySelectorAll('[data-chatimg]');
+  for (var i = 0; i < imgEls.length; i++) imgEls[i].onclick = function() {
+    var mid = this.getAttribute('data-chatimg');
+    var m = loadList(CHAT_KEY).find(function(x){ return x.id === mid; });
+    if (m && m.attach && m.attach.dataUrl) openPhotoPreviewModal('Photo partagée · ' + (m.fromName || ''), m.attach.dataUrl);
+  };
+
+  function sendMsg() {
+    var inp = container.querySelector('#chatMsgInput');
+    var txt = (inp && inp.value || '').trim();
+    var toId = sel ? sel.value : getPeer();
+    if ((!txt && !_chatPendingAttach) || !toId) return;
+    var list = loadList(CHAT_KEY);
+    var newMsg = {
+      id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      fromId: user.id,
+      fromName: user.name,
+      toId: toId,
+      text: txt,
+      attach: _chatPendingAttach || null,
+      ts: Date.now(),
+      at: nowFR(),
+      read: false
+    };
+    list.push(newMsg);
+    if (list.length > 250) list = list.slice(-250);
+    _chatPendingAttach = null;
+    saveList(CHAT_KEY, list);
+    var previewTxt = txt || (newMsg.attach ? ('[' + (newMsg.attach.kind === 'image' ? '📷 Photo' : '📎 ' + newMsg.attach.name) + ']') : '');
+    pushNotification([toId], 'INFO', '💬 Message privé de ' + user.name, previewTxt.slice(0, 70), '', 'CHAT');
+    showToast('💬 Message envoyé !');
+    rerenderFn();
+  }
+  var btn = container.querySelector('#btnSendChat');
+  if (btn) btn.onclick = sendMsg;
+  var inpEl = container.querySelector('#chatMsgInput');
+  if (inpEl) inpEl.onkeydown = function(e) { if (e.key === 'Enter') sendMsg(); };
+}
+
+function renderNotesPanel(user) {
+  var myNotes = loadList(NOTES_KEY).filter(function(n) { return n.userId === user.id; });
+  var myMissions = loadList(MISSIONS_KEY);
+  var td = todayISO();
+  var h = '<h2>📝 Mes Notes & Rappels (Date & Mission)</h2>'
+    + '<div class="card"><div class="nm" style="margin-bottom:6px">➕ Ajouter une note avec rappel</div>'
+    + '<div class="btn-grid">'
+    + '<div><label style="margin-top:2px">Titre de la note *</label><input type="text" id="ntTitle" placeholder="Ex: Relancer client Djerba..."></div>'
+    + '<div><label style="margin-top:2px">Date de rappel</label><input type="date" id="ntDate" value="' + td + '"></div>'
+    + '</div>'
+    + '<label>Lier à une mission (optionnel)</label>'
+    + '<select id="ntMission"><option value="">— Aucune mission —</option>'
+    + myMissions.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.title) + '</option>'; }).join('')
+    + '</select>'
+    + '<label>Détails de la note</label>'
+    + '<textarea id="ntBody" rows="2" placeholder="Points clés, numéro à rappeler, engagement..."></textarea>'
+    + '<button class="main" id="btnAddNote">💾 Enregistrer la note & rappel</button></div>';
+
+  if (myNotes.length === 0) {
+    h += '<div class="empty">Aucune note enregistrée pour le moment.</div>';
+  } else {
+    myNotes.forEach(function(n) {
+      var isDue = !n.done && n.remindDate && n.remindDate <= td;
+      var cls = n.done ? ' note-done' : (isDue ? ' note-due' : '');
+      h += '<div class="card note-card' + cls + '"><div class="row"><div class="grow">'
+        + '<div class="nm">' + esc(n.title) + (isDue ? ' <span class="tag d-rup">⏰ Rappel dû</span>' : '') + (n.done ? ' <span class="tag d-ok">✓ Terminée</span>' : '') + '</div>'
+        + '<div class="sub">📅 Rappel : <b>' + esc(n.remindDate ? fd(n.remindDate) : 'Non défini') + '</b>' + (n.missionTitle ? ' · 🎯 ' + esc(n.missionTitle) : '') + '</div>'
+        + (n.body ? '<div style="font-size:13px;margin-top:5px;color:var(--tx)">' + esc(n.body) + '</div>' : '')
+        + '</div>'
+        + '<button class="chip" data-tognote="' + esc(n.id) + '">' + (n.done ? '↺ Rouvrir' : '✓ Fait') + '</button>'
+        + '<button class="chip" style="color:#DC2626" data-delnote="' + esc(n.id) + '">🗑️</button>'
+        + '</div></div>';
+    });
+  }
+  return h;
+}
+function bindNotesEvents(container, user, rerenderFn) {
+  var btnAdd = container.querySelector('#btnAddNote');
+  if (btnAdd) btnAdd.onclick = function() {
+    var title = (container.querySelector('#ntTitle').value || '').trim();
+    if (!title) return showToast('⚠️ Saisissez le titre de la note.');
+    var rDate = container.querySelector('#ntDate').value || '';
+    var mId = container.querySelector('#ntMission').value || '';
+    var mObj = mId ? loadList(MISSIONS_KEY).find(function(x){ return x.id === mId; }) : null;
+    var body = (container.querySelector('#ntBody').value || '').trim();
+    var list = loadList(NOTES_KEY);
+    list.unshift({ id: 'NOTE-' + Date.now(), userId: user.id, title: title, body: body, remindDate: rDate, missionId: mId, missionTitle: mObj ? mObj.title : '', done: false, createdAt: nowFR() });
+    saveList(NOTES_KEY, list);
+    showToast('📝 Note & rappel enregistrés !');
+    rerenderFn();
+  };
+  var togs = container.querySelectorAll('[data-tognote]');
+  for (var i = 0; i < togs.length; i++) togs[i].onclick = function() {
+    var id = this.getAttribute('data-tognote'), list = loadList(NOTES_KEY);
+    var n = list.find(function(x){ return x.id === id; });
+    if (n) { n.done = !n.done; saveList(NOTES_KEY, list); rerenderFn(); }
+  };
+  var dels = container.querySelectorAll('[data-delnote]');
+  for (var j = 0; j < dels.length; j++) dels[j].onclick = function() {
+    var id = this.getAttribute('data-delnote');
+    var list = loadList(NOTES_KEY).filter(function(x){ return x.id !== id; });
+    saveList(NOTES_KEY, list);
+    showToast('🗑️ Note supprimée');
+    rerenderFn();
+  };
+}
 function loadPrimeBudget() {
   var v = Number(localStorage.getItem(PRIME_CFG_KEY));
   return (v > 0) ? v : 100;
@@ -489,7 +858,7 @@ function savePrimeWeights(resp, mis, spd) {
   if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(PRIME_W_KEY, obj);
 }
 
-// === NOUVEAU : PALIERS DE PRIME MOTIVANTS ===
+// === PALIERS DE PRIME MOTIVANTS ===
 function getPrimeTier(score) {
   if (score >= 95) return { code: 'EXEC', label: '🏆 Excellence', badge: 'd-ok', bonusPct: 120, msg: 'Bonus +20% débloqué !' };
   if (score >= 85) return { code: 'GOLD', label: '🥇 Or', badge: 'd-ok', bonusPct: 100, msg: 'Objectif 100% sécurisé' };
@@ -540,6 +909,75 @@ function pctR(num, den) { return den > 0 ? Math.round((num / den) * 100) : 0; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function fd(x) { if (!x) return ''; var p = String(x).split('-'); return p.length == 3 ? p[2] + '/' + p[1] + '/' + p[0] : x; }
 
+// === THÈME SOMBRE / CLAIR & EXPORT DASHBOARD EXCEL (.XLSX) ===
+(function initTheme() {
+  if (localStorage.getItem('excello_theme') === 'dark') document.body.classList.add('dark-mode');
+})();
+function toggleThemeMode() {
+  var isDark = document.body.classList.toggle('dark-mode');
+  localStorage.setItem('excello_theme', isDark ? 'dark' : 'light');
+  showToast(isDark ? '🌙 Mode sombre activé' : '☀️ Mode clair activé');
+}
+function exportExcelDashboard(agg, creditsList, fPeriod, user) {
+  if (typeof XLSX === 'undefined') {
+    showToast('⚠️ Module Excel non chargé (vérifiez la connexion internet).');
+    return;
+  }
+  var wb = XLSX.utils.book_new();
+
+  // Feuille 1 : Synthèse Direction
+  var zTotals = { NORD: 0, SAHEL: 0, SUD: 0 };
+  agg.reps.forEach(function(r){ if (zTotals[r.zone] != null) zTotals[r.zone] += r.realKg; });
+  var synthRows = [
+    ['EXCELLO PRO - DASHBOARD DIRECTION (GIAS DISTRIBUTION)'],
+    ['Généré par', user.name + ' (' + user.role + ')'],
+    ['Date / Heure', nowFR()],
+    ['Période', fPeriod],
+    [],
+    ['INDICATEUR GLOBAL', 'VALEUR'],
+    ['CA Estimé (DT)', agg.totCA],
+    ['Tonnage Réalisé (kg)', Math.round(agg.totRealKg * 10) / 10],
+    ['Objectif Tonnage (kg)', Math.round(agg.totObjKg * 10) / 10],
+    ['Taux d\'Atteinte (%)', agg.pctKg + '%'],
+    ['PDV Actifs / Total', agg.totAct + ' / ' + agg.totClients],
+    ['Taux de Scan (%)', agg.tauxScan + '%'],
+    ['Nb Familles Moyen / Cmd', Math.round(agg.avgSku * 100) / 100],
+    ['Drop Size Moyen (DT)', Math.round(agg.avgDrop)],
+    [],
+    ['RÉPARTITION PAR ZONE', 'TONNAGE (kg)'],
+    ['Zone NORD', Math.round(zTotals.NORD * 10) / 10],
+    ['Zone SAHEL', Math.round(zTotals.SAHEL * 10) / 10],
+    ['Zone SUD', Math.round(zTotals.SUD * 10) / 10]
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(synthRows), 'Synthèse Direction');
+
+  // Feuille 2 : Performance RVD
+  var repRows = [['Rang', 'ID', 'Représentant', 'Zone', 'Dépôt', 'Clients', 'Actifs', 'Scan %', 'Réalisé (kg)', 'Objectif (kg)', 'Atteinte %', 'CA (DT)']];
+  agg.reps.forEach(function(r, idx) {
+    repRows.push([idx + 1, r.id, r.name, r.zone, r.depot, r.clients, r.act, r.tauxScan + '%', Math.round(r.realKg * 10) / 10, Math.round(r.objKg * 10) / 10, r.pctKg + '%', r.ca]);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(repRows), 'Performance RVD');
+
+  // Feuille 3 : 10 Familles (Multi-Mois)
+  var famRows = [['Code', 'Famille', 'Octobre (kg)', 'Novembre (kg)', 'Sélection (kg)', 'Objectif (kg)', 'Atteinte %']];
+  EXCELLO.families.forEach(function(f) {
+    var st = agg.famStats[f.code];
+    famRows.push([f.code, f.label, Math.round(st.octKg * 10) / 10, Math.round(st.novKg * 10) / 10, Math.round(st.realKg * 10) / 10, Math.round(st.objKg * 10) / 10, pctR(st.realKg, st.objKg) + '%']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(famRows), '10 Familles');
+
+  // Feuille 4 : Dérogations Crédit
+  var crRows = [['Réf.', 'Date Création', 'Représentant', 'Zone', 'Client', 'Montant (DT)', 'Mode', 'Échéance', 'Statut', 'Soldée', 'N° Justificatif']];
+  (creditsList || []).forEach(function(cr) {
+    crRows.push([cr.id, cr.createdDateISO || '', cr.repName, cr.zone, cr.clientName, Number(cr.amount || 0), cr.payMode, cr.dueDateISO || '', cr.status, cr.settled ? 'Oui' : 'Non', (cr.settlement && cr.settlement.ref) ? cr.settlement.ref : '']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(crRows), 'Dérogations Crédit');
+
+  XLSX.writeFile(wb, 'EXCELLO_DASHBOARD_' + fPeriod + '_' + todayISO() + '.xlsx');
+  logAudit(user, 'EXPORT_EXCEL', 'Dashboard Excel (.xlsx) période ' + fPeriod);
+  showToast('📊 Dashboard Excel (.xlsx) téléchargé !');
+}
+
 function resolveNotificationTab(rawTab, isRep) {
   var t = String(rawTab || '').trim().toUpperCase();
   if (isRep) {
@@ -547,6 +985,8 @@ function resolveNotificationTab(rawTab, isRep) {
     if (t === 'MISSIONS' || t === 'MISSION' || t === 'MIS') return 'mis';
     if (t === 'REPORTS' || t === 'RAPPORT' || t === 'REP') return 'rep';
     if (t === 'STOCK') return 'stock';
+    if (t === 'CHAT') return 'chat';
+    if (t === 'NOTES') return 'notes';
     if (t === 'FAM') return 'fam';
     if (t === 'LIST') return 'list';
     return 'home';
@@ -555,6 +995,8 @@ function resolveNotificationTab(rawTab, isRep) {
   if (t === 'MISSIONS' || t === 'MISSION' || t === 'MIS') return 'MISSIONS';
   if (t === 'REPORTS' || t === 'RAPPORT' || t === 'REP') return 'REPORTS';
   if (t === 'STOCK') return 'STOCK';
+  if (t === 'CHAT') return 'CHAT';
+  if (t === 'NOTES') return 'NOTES';
   if (t === 'PRIMES') return 'PRIMES';
   return 'EXEC';
 }
@@ -920,6 +1362,7 @@ function openRejectCreditModal(cr, user, onDone) {
       target.rejectedBy = user.name;
       target.rejectedAt = nowFR();
       saveList(CREDITS_KEY, listC);
+      logAudit(user, 'CREDIT_REFUSE', target.clientName + ' (' + fm(target.amount) + ' DT) · ' + fullReason);
       pushNotification([target.repId].concat(getDirectManagerForRep(target.repId)), 'CREDIT', '❌ Dérogation Refusée · ' + target.clientName, user.name + ' · Motif : ' + fullReason, target.id, 'cred');
     }
     m.remove();
@@ -1066,6 +1509,7 @@ function renderLogin(errMsg, okMsg) {
     store[user.id].lastLogin = nowFR();
     store[user.id].activeSession = { deviceId: curDev, label: getDeviceLabel(), at: nowFR() };
     saveAuthStore(store);
+    logAudit(user, 'CONNEXION', 'Ouverture session (' + getDeviceLabel() + ')');
     setSession({ id: user.id });
     boot();
   }
@@ -1115,6 +1559,7 @@ function launchRepApp(user) {
   var root = document.getElementById('root');
   root.innerHTML = '<header><div class="brand-bar"><div class="gias-brand-mini" id="repHomeLogo" title="Retour à l\'accueil">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
     + '<div class="hdr-actions"><span class="slogan-pill" style="font-size:10.5px;padding:3px 9px">★ GDI J’y crois</span>'
+    + '<button class="theme-toggle-btn" id="btnThemeRep" title="Mode sombre / clair">🌓</button>'
     + '<button class="notif-bell-btn" id="btnNotifRep"><span class="bell-ico">🔔</span><span class="notif-pill-cnt" id="ntfCntRep">0</span></button>'
     + '<button class="chip" id="btnChgPwRep" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
     + '<button class="logout-btn" id="btnOut">🚪 Quitter</button></div></div>'
@@ -1125,18 +1570,21 @@ function launchRepApp(user) {
     + '<button id="n3"><span class="ico">💳</span>Crédit<i class="badge-nav" id="crbdg" style="display:none">0</i></button>'
     + '<button id="n4"><span class="ico">🎯</span>Missions<i class="badge-nav" id="mbdg" style="display:none">0</i></button>'
     + '<button id="n5"><span class="ico">📦</span>Stock<i class="badge-nav" id="stbdg" style="display:none">0</i></button>'
+    + '<button id="n8"><span class="ico">💬</span>Chat<i class="badge-nav" id="chbdg" style="display:none">0</i></button>'
+    + '<button id="n9"><span class="ico">📝</span>Notes<i class="badge-nav" id="ntbdg" style="display:none">0</i></button>'
     + '<button id="n6"><span class="ico">📊</span>10 Fam.</button><button id="n7"><span class="ico">📤</span>Rapport<i class="badge-nav" id="rbdg" style="display:none">0</i></button></nav>';
 
   document.getElementById('repHomeLogo').onclick = function() { nav('home'); };
+  document.getElementById('btnThemeRep').onclick = toggleThemeMode;
   document.getElementById('btnOut').onclick = logout;
   document.getElementById('btnChgPwRep').onclick = function() { openChangeOwnPasswordModal(user); };
   document.getElementById('btnNotifRep').onclick = function() { nav('notif'); };
 
-  var app = document.getElementById('app'), view = 'home', cur = null, flt = 'ALL', pdvFlt = 'ALL', q = '', repDate = todayISO();
+  var app = document.getElementById('app'), view = 'home', cur = null, flt = 'ALL', pdvFlt = 'ALL', q = '', repDate = todayISO(), chatPeer = '';
 
   window._onCloudDataUpdate = function() {
     updBadges();
-    if (view === 'notif' || view === 'cred' || view === 'mis' || view === 'stock' || view === 'rep' || view === 'home') render();
+    if (view === 'notif' || view === 'cred' || view === 'mis' || view === 'stock' || view === 'rep' || view === 'home' || view === 'chat' || view === 'notes') render();
   };
 
   function terrainKg(cid) { var z = S[cid] || {}, kg = 0; (z.fams || []).forEach(function(x) { kg += (+x.kg || 0); }); return kg; }
@@ -1153,6 +1601,10 @@ function launchRepApp(user) {
     var mb = document.getElementById('mbdg'); if (mb) { mb.style.display = openM > 0 ? 'inline-block' : 'none'; mb.textContent = openM; }
     var stAl = getStockAlertsForUser(user).length;
     var sb = document.getElementById('stbdg'); if (sb) { sb.style.display = stAl > 0 ? 'inline-block' : 'none'; sb.textContent = stAl; }
+    var chCnt = getUnreadChatCount(user.id);
+    var chb = document.getElementById('chbdg'); if (chb) { chb.style.display = chCnt > 0 ? 'inline-block' : 'none'; chb.textContent = chCnt; }
+    var ntCnt = getDueNotesCount(user.id);
+    var ntb = document.getElementById('ntbdg'); if (ntb) { ntb.style.display = ntCnt > 0 ? 'inline-block' : 'none'; ntb.textContent = ntCnt; }
     var crDue = loadList(CREDITS_KEY).filter(function(cr) { return cr.repId === user.id; }).filter(function(cr) { var al = getCreditAlertStatus(cr); return al && al.type !== 'UPCOMING'; }).length;
     var cb = document.getElementById('crbdg'); if (cb) { cb.style.display = crDue > 0 ? 'inline-block' : 'none'; cb.textContent = crDue; }
     var uNtf = getUserNotifications(user.id).filter(function(x) { return !(x.readBy || {})[user.id]; }).length;
@@ -1180,7 +1632,7 @@ function launchRepApp(user) {
 
   function nav(v) {
     view = v; cur = null;
-    ['n1','n2','n3','n4','n5','n6','n7'].forEach(function(id, i) { var el = document.getElementById(id); if (el) el.className = ['home','list','cred','mis','stock','fam','rep'][i] == v ? 'on' : ''; });
+    ['n1','n2','n3','n4','n5','n8','n9','n6','n7'].forEach(function(id, i) { var el = document.getElementById(id); if (el) el.className = ['home','list','cred','mis','stock','chat','notes','fam','rep'][i] == v ? 'on' : ''; });
     render(); window.scrollTo(0, 0);
   }
   document.getElementById('n1').onclick = function() { nav('home'); };
@@ -1188,6 +1640,8 @@ function launchRepApp(user) {
   document.getElementById('n3').onclick = function() { nav('cred'); };
   document.getElementById('n4').onclick = function() { nav('mis'); };
   document.getElementById('n5').onclick = function() { nav('stock'); };
+  document.getElementById('n8').onclick = function() { nav('chat'); };
+  document.getElementById('n9').onclick = function() { nav('notes'); };
   document.getElementById('n6').onclick = function() { nav('fam'); };
   document.getElementById('n7').onclick = function() { nav('rep'); };
 
@@ -1197,10 +1651,20 @@ function launchRepApp(user) {
     else if (view == 'cred') credv();
     else if (view == 'mis') misv();
     else if (view == 'stock') stockv();
+    else if (view == 'chat') chatv();
+    else if (view == 'notes') notesv();
     else if (view == 'fam') famv();
     else if (view == 'rep') repv();
     else if (view == 'notif') notifv();
     else list();
+  }
+  function chatv() {
+    app.innerHTML = renderChatPanel(user, chatPeer) + foot();
+    bindChatEvents(app, user, function(){ return chatPeer; }, function(p){ chatPeer = p; }, function(){ updBadges(); chatv(); });
+  }
+  function notesv() {
+    app.innerHTML = renderNotesPanel(user) + foot();
+    bindNotesEvents(app, user, function(){ updBadges(); notesv(); });
   }
   function byRest() { return D.c.slice().sort(function(a, b) { return rest(b) - rest(a) || b[5] - a[5]; }); }
   function foot() { return '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois » · ' + esc(D.depot) + '</div>'; }
@@ -1280,8 +1744,17 @@ function launchRepApp(user) {
     s.fams = s.fams || [];
     var recos = c[9] || [];
     var sc = getClientCreditScore(c[0]);
+    var phone = c[12] || '50000000';
+    var gpsInfo = s.gps ? ('📍 Pointé le ' + esc(s.gps.at) + ' (' + s.gps.lat + ', ' + s.gps.lng + ')') : 'Aucun pointage GPS enregistré aujourd’hui';
     var h = '<button class="back" id="bk">← Retour</button>'
-      + '<div class="card"><div class="row"><span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span><div class="grow"><div class="nm">' + esc(c[1]) + '</div><div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · <span class="pdv-badge">' + esc(c[8] || '') + '</span><span class="score-pill ' + sc.cls + '">' + sc.label + '</span></div></div></div></div>'
+      + '<div class="card"><div class="row"><span class="pr p' + (c[6] == '—' ? 'C' : c[6]) + '">' + c[6] + '</span><div class="grow"><div class="nm">' + esc(c[1]) + '</div><div class="sub">' + esc(c[0]) + ' · ' + esc(c[2]) + ' · <span class="pdv-badge">' + esc(c[8] || '') + '</span><span class="score-pill ' + sc.cls + '">' + sc.label + '</span></div></div></div>'
+      + '<div class="btn-grid" style="margin-top:10px">'
+      + '<a href="tel:+216' + esc(phone) + '" style="text-decoration:none"><button type="button" class="main sec-btn" style="margin:0">📞 Appeler (' + esc(phone) + ')</button></a>'
+      + '<button type="button" class="main wa-btn" id="btnWaClient" style="margin:0">💬 WhatsApp Client</button>'
+      + '</div>'
+      + '<button type="button" class="main" id="btnGpsCheckin" style="margin-top:8px;background:linear-gradient(135deg,#0E7C86,#0F766E)">📍 Pointage GPS de ma visite (Check-in)</button>'
+      + '<div class="sub" style="margin-top:5px;text-align:center">' + gpsInfo + '</div>'
+      + '</div>'
       + '<div class="kpis"><div class="kpi"><b>' + fm1(c[5]) + '</b><span>Objectif Déc. (kg)</span></div><div class="kpi"><b>' + fm1(got(c)) + '</b><span>Réalisé (kg)</span></div></div>'
       + '<div class="card"><div class="nm" style="margin-bottom:6px">➕ Ajouter une vente par famille (kg)</div>'
       + '<div class="btn-grid"><div><label>Famille</label><select id="addFamCode">' + EXCELLO.families.map(function(f){ return '<option value="' + esc(f.code) + '">' + esc(f.label) + '</option>'; }).join('') + '</select></div>'
@@ -1305,6 +1778,22 @@ function launchRepApp(user) {
       + '<label>Note terrain</label><input type="text" id="obs" value="' + esc(s.obs||'') + '"><button class="main" id="svD">✅ Enregistrer la fiche</button></div>' + foot();
     app.innerHTML = h;
     document.getElementById('bk').onclick = function() { cur = null; render(); };
+    document.getElementById('btnWaClient').onclick = function() {
+      var msg = 'Bonjour ' + c[1] + ', c\'est votre représentant ' + D.rep + ' (GIAS DISTRIBUTION). Je suis à votre disposition pour votre commande du jour.';
+      window.open('https://wa.me/216' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+    };
+    document.getElementById('btnGpsCheckin').onclick = function() {
+      if (!navigator.geolocation) return showToast('⚠️ GPS non supporté sur cet appareil.');
+      showToast('📍 Recherche de votre position GPS...');
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        S[cur] = S[cur] || { s: 'Visité', d: todayISO(), obs: '', fams: [] };
+        S[cur].gps = { lat: pos.coords.latitude.toFixed(5), lng: pos.coords.longitude.toFixed(5), at: nowFR() };
+        S[cur].d = todayISO();
+        save();
+        logAudit(user, 'GPS_CHECKIN', c[1] + ' (' + S[cur].gps.lat + ', ' + S[cur].gps.lng + ')');
+        detail();
+      }, function() { showToast('⚠️ Activez la localisation GPS dans les paramètres du téléphone.'); }, { enableHighAccuracy: true, timeout: 8000 });
+    };
     document.getElementById('btnAddFamLine').onclick = function() {
       var fc = document.getElementById('addFamCode').value, fk = Number(document.getElementById('addFamKg').value || 0);
       if (fk <= 0) return showToast('⚠️ Quantité invalide');
@@ -1560,10 +2049,10 @@ function launchRepApp(user) {
 function launchBackOffice(user) {
   var root = document.getElementById('root');
   var boTab = (user.role === 'IT') ? 'IT' : ((user.role === 'GES') ? 'GES' : 'EXEC');
-  var fPeriod = 'DEC', fZone = (user.role === 'CDZ') ? user.zone : 'ALL', fDepot = 'ALL', fRep = 'ALL', fFam = 'ALL', fPdv = 'ALL', fSeg = 'ALL', fPerf = 'ALL', selRepId = null;
+  var fPeriod = 'DEC', fZone = (user.role === 'CDZ') ? user.zone : 'ALL', fDepot = 'ALL', fRep = 'ALL', fFam = 'ALL', fPdv = 'ALL', fSeg = 'ALL', fPerf = 'ALL', selRepId = null, chatPeerBO = '';
 
   window._onCloudDataUpdate = function() {
-    if (boTab === 'NOTIF' || boTab === 'REPORTS' || boTab === 'MISSIONS' || boTab === 'CREDIT' || boTab === 'STOCK' || boTab === 'PRIMES' || boTab === 'IT') renderBO();
+    if (boTab === 'NOTIF' || boTab === 'REPORTS' || boTab === 'MISSIONS' || boTab === 'CREDIT' || boTab === 'STOCK' || boTab === 'PRIMES' || boTab === 'IT' || boTab === 'CHAT' || boTab === 'NOTES') renderBO();
   };
 
   function aggregateFiltered() {
@@ -1625,9 +2114,12 @@ function launchBackOffice(user) {
     var dueCreditsBO = visibleCredits.filter(function(cr) { var al = getCreditAlertStatus(cr); return al && al.type !== 'UPCOMING'; });
     var uNotifs = getUserNotifications(user.id).filter(function(x) { return !(x.readBy || {})[user.id]; }).length;
     var pwdReqs = loadList(PWD_REQ_KEY).filter(function(x) { return x.status === 'EN_ATTENTE'; });
+    var chatUnread = getUnreadChatCount(user.id);
+    var notesDue = getDueNotesCount(user.id);
 
     var h = '<header><div class="brand-bar"><div class="gias-brand-mini" id="boHomeLogo" title="Retour à l\'accueil">' + getGiasLogoSVG(28) + '<span style="font:900 12.5px sans-serif;color:#071E3D;border-left:1.5px solid #CBD5E1;padding-left:7px">EXCELLO PRO</span></div>'
       + '<div class="hdr-actions"><span class="slogan-pill" style="font-size:10.5px;padding:3px 9px">★ GDI J’y crois</span>'
+      + '<button class="theme-toggle-btn" id="btnThemeBO" title="Mode sombre / clair">🌓</button>'
       + '<button class="notif-bell-btn' + (uNotifs > 0 ? ' has-unread' : '') + '" id="btnNotifBO"><span class="bell-ico">🔔</span><span class="notif-pill-cnt">' + uNotifs + '</span></button>'
       + '<button class="chip" id="btnChgPwBO" style="padding:4px 9px;min-height:28px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">🔑 MDP</button>'
       + '<button class="logout-btn" id="btnOutBO">🚪 Quitter</button></div></div>'
@@ -1654,6 +2146,8 @@ function launchBackOffice(user) {
       h += '<button class="chip' + (boTab == 'STOCK' ? ' on' : '') + '" data-bt="STOCK">🚨 Alertes Stock' + (stockAlerts.length > 0 ? ' (' + stockAlerts.length + ')' : '') + '</button>';
       h += '<button class="chip' + (boTab == 'REPS' ? ' on' : '') + '" data-bt="REPS">👥 Portefeuilles</button>';
     }
+    h += '<button class="chip' + (boTab == 'CHAT' ? ' on' : '') + '" data-bt="CHAT">💬 Messagerie' + (chatUnread > 0 ? ' (' + chatUnread + ')' : '') + '</button>';
+    h += '<button class="chip' + (boTab == 'NOTES' ? ' on' : '') + '" data-bt="NOTES">📝 Notes & Rappels' + (notesDue > 0 ? ' (' + notesDue + ')' : '') + '</button>';
     if (isAdminGES || (user.level >= 1 && user.level <= 3)) h += '<button class="chip' + (boTab == 'GES' ? ' on' : '') + '" data-bt="GES">⚙️ Gestionnaire</button>';
     if (isAdminIT || user.role === 'DG') h += '<button class="chip' + (boTab == 'IT' ? ' on' : '') + '" data-bt="IT">🔐 Admin IT' + (pwdReqs.length > 0 ? ' (' + pwdReqs.length + ')' : '') + '</button>';
     h += '</div>';
@@ -1663,7 +2157,7 @@ function launchBackOffice(user) {
       var depotsList = [];
       Object.values(EXCELLO.reps).forEach(function(r) { if ((user.zone === 'NATIONAL' || r.zone === user.zone) && depotsList.indexOf(r.depot) < 0) depotsList.push(r.depot); });
       var repsFilterList = Object.values(EXCELLO.reps).filter(function(r) { return (user.zone === 'NATIONAL' || r.zone === user.zone) && (fZone === 'ALL' || r.zone === fZone) && (fDepot === 'ALL' || r.depot === fDepot); });
-      h += '<div class="filter-panel"><div class="row" style="margin-bottom:8px"><div class="nm" style="font-size:13px">🔍 Filtres Multi-Critères & Périodes</div><button class="chip" id="btnResetFilters" style="padding:3px 9px;min-height:26px;font-size:11px">Réinitialiser ↺</button><button class="chip qbtn" id="btnExportCSV" style="padding:3px 9px;min-height:26px;font-size:11px">📥 Export CSV</button></div><div class="filter-grid">'
+      h += '<div class="filter-panel"><div class="row" style="margin-bottom:8px;flex-wrap:wrap"><div class="nm" style="font-size:13px;flex:1">🔍 Filtres Multi-Critères & Périodes</div><button class="chip" id="btnResetFilters" style="padding:3px 9px;min-height:26px;font-size:11px">Réinitialiser ↺</button><button class="chip qbtn" id="btnExportCSV" style="padding:3px 9px;min-height:26px;font-size:11px">📥 Export CSV</button><button class="chip" id="btnExportXLSX" style="padding:3px 10px;min-height:26px;font-size:11px;background:#15803D;color:#fff;border:0">📊 Dashboard Excel (.xlsx)</button></div><div class="filter-grid">'
         + '<div><label>Période</label><select id="flPeriod"><option value="DEC"' + (fPeriod=='DEC'?' selected':'') + '>Décembre 2026 (M)</option><option value="NOV"' + (fPeriod=='NOV'?' selected':'') + '>Novembre 2026 (M-1)</option><option value="OCT"' + (fPeriod=='OCT'?' selected':'') + '>Octobre 2026 (M-2)</option><option value="T4"' + (fPeriod=='T4'?' selected':'') + '>Cumul T4 2026</option></select></div>'
         + (user.zone === 'NATIONAL' ? '<div><label>Zone</label><select id="flZone"><option value="ALL"' + (fZone=='ALL'?' selected':'') + '>Toutes (3 Zones)</option><option value="NORD"' + (fZone=='NORD'?' selected':'') + '>Zone NORD</option><option value="SAHEL"' + (fZone=='SAHEL'?' selected':'') + '>Zone SAHEL</option><option value="SUD"' + (fZone=='SUD'?' selected':'') + '>Zone SUD</option></select></div>' : '')
         + '<div><label>Dépôt</label><select id="flDepot"><option value="ALL">Tous dépôts</option>' + depotsList.map(function(dp){ return '<option value="' + esc(dp) + '"' + (fDepot==dp?' selected':'') + '>' + esc(dp) + '</option>'; }).join('') + '</select></div>'
@@ -1674,10 +2168,35 @@ function launchBackOffice(user) {
         + '<div><label>Performance</label><select id="flPerf"><option value="ALL">Tous niveaux</option><option value="TOP"' + (fPerf=='TOP'?' selected':'') + '>🟢 ≥ 50 % Obj</option><option value="MID"' + (fPerf=='MID'?' selected':'') + '>🟠 30 à 49 %</option><option value="LOW"' + (fPerf=='LOW'?' selected':'') + '>🔴 &lt; 30 %</option></select></div></div></div>';
     }
 
-    if (boTab === 'NOTIF') {
+    if (boTab === 'CHAT') {
+      h += renderChatPanel(user, chatPeerBO);
+    } else if (boTab === 'NOTES') {
+      h += renderNotesPanel(user);
+    } else if (boTab === 'NOTIF') {
       h += renderNotificationsPanel(user);
     } else if (boTab === 'EXEC') {
-      h += '<div class="kpis4"><div class="kpi"><b>' + fm(agg.totCA) + ' DT</b><span>CA Estimé (' + esc(fPeriod) + ')</span><span class="pct-pill d-ok">' + agg.reps.length + ' secteurs</span></div><div class="kpi"><b>' + fm1(agg.totRealKg) + ' kg</b><span>Tonnage / ' + fm1(agg.totObjKg) + ' kg</span><span class="pct-pill ' + (agg.pctKg >= 40 ? 'd-ok' : 'd-lim') + '">' + agg.pctKg + ' % atteint</span></div><div class="kpi"><b>' + agg.totAct + ' / ' + agg.totClients + '</b><span>Active Store</span><span class="pct-pill d-ok">Scan : ' + agg.tauxScan + ' %</span></div><div class="kpi"><b>' + fm2(agg.avgSku) + ' Fam.</b><span>Drop : ' + fm(agg.avgDrop) + ' DT</span><span class="pct-pill d-ns">Mix 10 Familles</span></div></div>'
+      var zTotals = { NORD: 0, SAHEL: 0, SUD: 0 };
+      agg.reps.forEach(function(r){ if (zTotals[r.zone] != null) zTotals[r.zone] += r.realKg; });
+      var zMax = Math.max(1, zTotals.NORD, zTotals.SAHEL, zTotals.SUD);
+      var totOctE = 0, totNovE = 0, totDecE = 0;
+      EXCELLO.families.forEach(function(f){ var st = agg.famStats[f.code]; totOctE += st.octKg; totNovE += st.novKg; totDecE += st.realKg; });
+      var mMax = Math.max(1, totOctE, totNovE, totDecE);
+      h += '<div class="briefing-banner"><div class="briefing-title">☀️ Briefing Matinal Direction · ' + esc(user.zone) + '</div>'
+        + '<div class="briefing-text"><b>' + agg.totAct + '</b> PDV actifs sur ' + agg.totClients + ' (Scan <b>' + agg.tauxScan + '%</b>) · Tonnage réalisé : <b>' + fm1(agg.totRealKg) + ' kg</b> · <b>' + pendingCredits + '</b> dérogation(s) en attente · <b>' + stockAlerts.length + '</b> alerte(s) stock · <b>' + unreadReports + '</b> rapport(s) non lu(s).</div></div>'
+        + '<div class="kpis4"><div class="kpi"><b>' + fm(agg.totCA) + ' DT</b><span>CA Estimé (' + esc(fPeriod) + ')</span><span class="pct-pill d-ok">' + agg.reps.length + ' secteurs</span></div><div class="kpi"><b>' + fm1(agg.totRealKg) + ' kg</b><span>Tonnage / ' + fm1(agg.totObjKg) + ' kg</span><span class="pct-pill ' + (agg.pctKg >= 40 ? 'd-ok' : 'd-lim') + '">' + agg.pctKg + ' % atteint</span></div><div class="kpi"><b>' + agg.totAct + ' / ' + agg.totClients + '</b><span>Active Store</span><span class="pct-pill d-ok">Scan : ' + agg.tauxScan + ' %</span></div><div class="kpi"><b>' + fm2(agg.avgSku) + ' Fam.</b><span>Drop : ' + fm(agg.avgDrop) + ' DT</span><span class="pct-pill d-ns">Mix 10 Familles</span></div></div>'
+        + '<div class="chart-grid">'
+        + '<div class="card"><div class="nm" style="margin-bottom:8px">📈 Évolution Tonnage (Oct → Nov → ' + esc(fPeriod) + ')</div>'
+        + '<div class="chart-bar-row"><div class="chart-bar-lbl">Octobre</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + Math.round(totOctE/mMax*100) + '%"></div></div><div class="chart-bar-val">' + fm1(totOctE) + ' kg</div></div>'
+        + '<div class="chart-bar-row"><div class="chart-bar-lbl">Novembre</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + Math.round(totNovE/mMax*100) + '%"></div></div><div class="chart-bar-val">' + fm1(totNovE) + ' kg</div></div>'
+        + '<div class="chart-bar-row"><div class="chart-bar-lbl">' + esc(fPeriod) + '</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + Math.round(totDecE/mMax*100) + '%;background:linear-gradient(90deg,#15803D,#F5A623)"></div></div><div class="chart-bar-val">' + fm1(totDecE) + ' kg</div></div></div>'
+        + '<div class="card"><div class="nm" style="margin-bottom:8px">🗺️ Comparatif par Zone (kg)</div>'
+        + ['NORD','SAHEL','SUD'].map(function(z){ return '<div class="chart-bar-row"><div class="chart-bar-lbl">Zone ' + z + '</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:' + Math.round(zTotals[z]/zMax*100) + '%"></div></div><div class="chart-bar-val">' + fm1(zTotals[z]) + ' kg</div></div>'; }).join('')
+        + '</div></div>'
+        + (agg.reps.length >= 3 ? '<h2>🏆 Podium Top 3 Champions (' + esc(fPeriod) + ')</h2><div class="podium-wrap">'
+        + '<div class="podium-card podium-2"><div class="podium-medal">🥈</div><div class="podium-name">' + esc(agg.reps[1].name) + '</div><div class="podium-val">' + agg.reps[1].pctKg + ' %</div><div class="podium-sub">' + fm1(agg.reps[1].realKg) + ' kg · ' + esc(agg.reps[1].zone) + '</div></div>'
+        + '<div class="podium-card podium-1"><div class="podium-medal">🥇</div><div class="podium-name">' + esc(agg.reps[0].name) + '</div><div class="podium-val">' + agg.reps[0].pctKg + ' %</div><div class="podium-sub">' + fm1(agg.reps[0].realKg) + ' kg · ' + esc(agg.reps[0].zone) + '</div></div>'
+        + '<div class="podium-card podium-3"><div class="podium-medal">🥉</div><div class="podium-name">' + esc(agg.reps[2].name) + '</div><div class="podium-val">' + agg.reps[2].pctKg + ' %</div><div class="podium-sub">' + fm1(agg.reps[2].realKg) + ' kg · ' + esc(agg.reps[2].zone) + '</div></div>'
+        + '</div>' : '')
         + '<h2>Classement & Pilotage des Représentants</h2><div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Représentant & Secteur</th><th>Zone / Dépôt</th><th>PDV Actifs</th><th>Taux Scan</th><th>Réalisé / Obj (kg)</th><th>% Obj</th><th>CA (DT)</th></tr></thead><tbody>'
         + agg.reps.map(function(r) { var cl = r.pctKg >= 50 ? 'd-ok' : (r.pctKg >= 30 ? 'd-lim' : 'd-rup'); return '<tr><td><b>' + esc(r.name) + '</b><div class="sub">' + esc(r.secteur) + '</div></td><td><span class="tag d-ns">' + esc(r.zone) + '</span><div class="sub">' + esc(r.depot) + '</div></td><td><b>' + r.act + '</b> / ' + r.clients + '</td><td><b>' + r.tauxScan + ' %</b></td><td><b>' + fm1(r.realKg) + '</b> / ' + fm1(r.objKg) + '</td><td><span class="tag ' + cl + '">' + r.pctKg + ' %</span></td><td><b>' + fm(r.ca) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
     } else if (boTab === 'KPI_MOIS') {
@@ -1813,6 +2332,9 @@ function launchBackOffice(user) {
       h += '<h2>⚙️ Gestionnaire · Ajout PDV</h2><div class="card"><div class="btn-grid"><div><label>Représentant</label><select id="gRep">' + Object.values(EXCELLO.reps).map(function(r){ return '<option value="' + esc(r.rep_id) + '">' + esc(r.rep) + '</option>'; }).join('') + '</select></div><div><label>Nom du Client</label><input type="text" id="gName" placeholder="Ex: SUPERETTE"></div></div><button class="main" id="btnAddCli">✅ Ajouter</button></div>';
     } else if (boTab === 'IT') {
       var st = loadAuthStore();
+      var auditLogs = loadList(AUDIT_KEY);
+      h += '<div class="row" style="margin-bottom:8px"><h2 style="margin:0;flex:1">🔐 Administration IT & Sauvegarde</h2>'
+        + '<button class="chip qbtn" id="btnBackupJson">💾 Télécharger Backup JSON</button></div>';
       if (pwdReqs.length > 0) {
         h += '<h2>📨 Demandes de Réinitialisation MDP (' + pwdReqs.length + ')</h2>';
         pwdReqs.forEach(function(req) {
@@ -1830,7 +2352,10 @@ function launchBackOffice(user) {
             + '<td><button class="chip" data-reset="' + esc(u.id) + '">Reset 12345</button> '
             + (uSt.activeSession ? '<button class="chip" data-killsess="' + esc(u.id) + '">Déconnecter</button> ' : '')
             + (u.id !== user.id ? '<button class="chip" data-toggleacc="' + esc(u.id) + '">' + (uSt.active ? 'Désactiver' : 'Activer') + '</button>' : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
+        }).join('') + '</tbody></table></div>'
+        + '<h2>🧾 Journal d\'Audit (Dernières actions : ' + auditLogs.length + ')</h2>'
+        + (auditLogs.length ? '<div class="tbl-wrap"><table class="bo-tbl"><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Détail</th></tr></thead><tbody>'
+        + auditLogs.slice(0, 30).map(function(l){ return '<tr><td>' + esc(l.at) + '</td><td><b>' + esc(l.userName) + '</b></td><td><span class="tag d-ns">' + esc(l.action) + '</span></td><td>' + esc(l.detail) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Aucune action enregistrée.</div>');
     }
 
     h += '<div class="brand-foot"><strong>GIAS DISTRIBUTION · EXCELLO PRO</strong> · « GDI J’y crois »</div></main>';
@@ -1848,6 +2373,8 @@ function launchBackOffice(user) {
       h += '<button class="' + (boTab == 'STOCK' ? 'on' : '') + '" data-bt="STOCK"><span class="ico">🚨</span>Stock' + (stockAlerts.length > 0 ? '<i class="badge-nav">' + stockAlerts.length + '</i>' : '') + '</button>';
       h += '<button class="' + (boTab == 'REPS' ? 'on' : '') + '" data-bt="REPS"><span class="ico">👥</span>Équipe</button>';
     }
+    h += '<button class="' + (boTab == 'CHAT' ? 'on' : '') + '" data-bt="CHAT"><span class="ico">💬</span>Chat' + (chatUnread > 0 ? '<i class="badge-nav">' + chatUnread + '</i>' : '') + '</button>';
+    h += '<button class="' + (boTab == 'NOTES' ? 'on' : '') + '" data-bt="NOTES"><span class="ico">📝</span>Notes' + (notesDue > 0 ? '<i class="badge-nav">' + notesDue + '</i>' : '') + '</button>';
     if (isAdminGES || (user.level >= 1 && user.level <= 3)) h += '<button class="' + (boTab == 'GES' ? 'on' : '') + '" data-bt="GES"><span class="ico">⚙️</span>Gestion</button>';
     if (isAdminIT || user.role === 'DG') h += '<button class="' + (boTab == 'IT' ? 'on' : '') + '" data-bt="IT"><span class="ico">🔐</span>IT' + (pwdReqs.length > 0 ? '<i class="badge-nav">' + pwdReqs.length + '</i>' : '') + '</button>';
     h += '</nav>';
@@ -1857,11 +2384,22 @@ function launchBackOffice(user) {
     if (document.getElementById('boDueBanner')) document.getElementById('boDueBanner').onclick = function() { boTab = 'CREDIT'; renderBO(); };
     if (document.getElementById('btnPrintBordBO')) document.getElementById('btnPrintBordBO').onclick = function() { printBordereauRemise(visibleCredits, user.name + ' (' + user.zone + ')'); };
     document.getElementById('boHomeLogo').onclick = function() { boTab = isAdminIT ? 'IT' : (isAdminGES ? 'GES' : 'EXEC'); renderBO(); window.scrollTo(0, 0); };
+    document.getElementById('btnThemeBO').onclick = toggleThemeMode;
     document.getElementById('btnOutBO').onclick = logout;
     document.getElementById('btnChgPwBO').onclick = function() { openChangeOwnPasswordModal(user); };
     document.getElementById('btnNotifBO').onclick = function() { boTab = 'NOTIF'; renderBO(); };
     var bts = root.querySelectorAll('[data-bt]'); for (var i = 0; i < bts.length; i++) bts[i].onclick = function() { boTab = this.getAttribute('data-bt'); renderBO(); window.scrollTo(0, 0); };
     if (boTab === 'NOTIF') bindNotificationsEvents(root, user, renderBO, function(tab) { boTab = resolveNotificationTab(tab, false); renderBO(); });
+    if (boTab === 'CHAT') bindChatEvents(root, user, function(){ return chatPeerBO; }, function(p){ chatPeerBO = p; }, renderBO);
+    if (boTab === 'NOTES') bindNotesEvents(root, user, renderBO);
+    if (document.getElementById('btnBackupJson')) document.getElementById('btnBackupJson').onclick = function() {
+      var dump = {};
+      [AUTH_KEY,REPORTS_KEY,MISSIONS_KEY,CREDITS_KEY,NOTIFS_KEY,STOCK_ADJ_KEY,STOCK_TRF_KEY,CHAT_KEY,NOTES_KEY,AUDIT_KEY].forEach(function(k){ dump[k] = localStorage.getItem(k); });
+      var blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'EXCELLO_BACKUP_' + todayISO() + '.json'; a.click();
+      logAudit(user, 'BACKUP_JSON', 'Export sauvegarde complète');
+      showToast('💾 Sauvegarde JSON téléchargée !');
+    };
 
     if (document.getElementById('flPeriod')) document.getElementById('flPeriod').onchange = function() { fPeriod = this.value; renderBO(); };
     if (document.getElementById('flZone')) document.getElementById('flZone').onchange = function() { fZone = this.value; fDepot = 'ALL'; fRep = 'ALL'; renderBO(); };
@@ -1877,6 +2415,9 @@ function launchBackOffice(user) {
       agg.reps.forEach(function(r) { csv.push([r.name, r.zone, r.depot, r.clients, r.act, r.tauxScan + '%', r.realKg, r.objKg, r.pctKg + '%', r.ca].join(';')); });
       var blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'EXCELLO_PRO_' + fPeriod + '.csv'; a.click(); showToast('📥 Export CSV téléchargé !');
+    };
+    if (document.getElementById('btnExportXLSX')) document.getElementById('btnExportXLSX').onclick = function() {
+      exportExcelDashboard(agg, visibleCredits, fPeriod, user);
     };
     if (document.getElementById('selRep')) document.getElementById('selRep').onchange = function() { selRepId = this.value; renderBO(); };
 
@@ -1923,6 +2464,7 @@ function launchBackOffice(user) {
       cr.approvals = cr.approvals || [];
       cr.approvals.push({ byId: user.id, byName: user.name, role: user.role, level: user.level, at: nowFR() });
       saveList(CREDITS_KEY, listC);
+      logAudit(user, canApp ? 'CREDIT_VALIDE' : 'CREDIT_ESCALADE', cr.clientName + ' (' + fm(cr.amount) + ' DT)');
       if (canApp) {
         pushNotification([cr.repId].concat(getDirectManagerForRep(cr.repId)), 'CREDIT', '✅ Dérogation Validée (' + fm(cr.amount) + ' DT)', user.name + ' · ' + cr.clientName, cr.id, 'cred');
       } else {
@@ -1966,6 +2508,7 @@ function launchBackOffice(user) {
       adj[key] = Number(adj[key] || 0) + 30;
       localStorage.setItem(STOCK_ADJ_KEY, JSON.stringify(adj));
       if (typeof window._syncKeyToCloud === 'function') window._syncKeyToCloud(STOCK_ADJ_KEY, adj);
+      logAudit(user, 'STOCK_AJOUT', '+30 ctn sur ' + key);
       showToast('✅ +30 cartons ajoutés !'); renderBO();
     };
     if (document.getElementById('btnDoTransfer')) document.getElementById('btnDoTransfer').onclick = function() {
@@ -1981,12 +2524,13 @@ function launchBackOffice(user) {
       var trfs = loadList(STOCK_TRF_KEY);
       trfs.unshift({ at: nowFR(), from: from, to: to, fam: fam, famLabel: (FAM_MAP[fam] ? FAM_MAP[fam].label : fam), qty: qty, by: user.name });
       saveList(STOCK_TRF_KEY, trfs);
+      logAudit(user, 'STOCK_TRANSFERT', qty + ' ctn ' + fam + ' : ' + from + ' -> ' + to);
       showToast('🔄 Transfert de ' + qty + ' ctn enregistré !'); renderBO();
     };
     if (document.getElementById('btnAddCli')) document.getElementById('btnAddCli').onclick = function() {
       var rid = document.getElementById('gRep').value, nm = (document.getElementById('gName').value || '').trim().toUpperCase();
       if (!nm) return showToast('⚠️ Saisissez le nom');
-      EXCELLO.reps[rid].c.unshift(['NEW' + Date.now().toString().slice(-4), nm, 'SECTEUR', 0, 0, 15, 'B', 'Nouveau', 'Supérette', [], 0, 0]);
+      EXCELLO.reps[rid].c.unshift(['NEW' + Date.now().toString().slice(-4), nm, 'SECTEUR', 0, 0, 15, 'B', 'Nouveau', 'Supérette', [], 0, 0, '50000000']);
       showToast('✅ Client ajouté !'); renderBO();
     };
     var appPwds = root.querySelectorAll('[data-apppwd]');
@@ -1994,27 +2538,39 @@ function launchBackOffice(user) {
       var reqId = this.getAttribute('data-apppwd'), uid = this.getAttribute('data-appuid');
       var st = loadAuthStore(); if (st[uid]) { st[uid].pass = '12345'; st[uid].activeSession = null; saveAuthStore(st); }
       var reqs = loadList(PWD_REQ_KEY); reqs.forEach(function(r){ if (r.id === reqId) r.status = 'TRAITE'; }); saveList(PWD_REQ_KEY, reqs);
+      logAudit(user, 'IT_RESET_MDP', 'Compte ' + uid + ' réinitialisé');
       showToast('🔄 MDP réinitialisé à 12345 pour ' + uid); renderBO();
     };
     var rsts = root.querySelectorAll('[data-reset]');
-    for (var i = 0; i < rsts.length; i++) rsts[i].onclick = function() { var uid = this.getAttribute('data-reset'), st = loadAuthStore(); st[uid].pass = '12345'; saveAuthStore(st); showToast('🔄 MDP remis à 12345'); renderBO(); };
+    for (var i = 0; i < rsts.length; i++) rsts[i].onclick = function() { var uid = this.getAttribute('data-reset'), st = loadAuthStore(); st[uid].pass = '12345'; saveAuthStore(st); logAudit(user, 'IT_RESET_MDP', 'Compte ' + uid); showToast('🔄 MDP remis à 12345'); renderBO(); };
     var kSess = root.querySelectorAll('[data-killsess]');
     for (var i = 0; i < kSess.length; i++) kSess[i].onclick = function() { var uid = this.getAttribute('data-killsess'), st = loadAuthStore(); if (st[uid]) { st[uid].activeSession = null; saveAuthStore(st); showToast('🔓 Session libérée pour ' + uid); renderBO(); } };
     var tAccs = root.querySelectorAll('[data-toggleacc]');
-    for (var i = 0; i < tAccs.length; i++) tAccs[i].onclick = function() { var uid = this.getAttribute('data-toggleacc'), st = loadAuthStore(); st[uid].active = !st[uid].active; saveAuthStore(st); showToast(st[uid].active ? '✅ Compte activé' : '⛔ Compte désactivé'); renderBO(); };
+    for (var i = 0; i < tAccs.length; i++) tAccs[i].onclick = function() { var uid = this.getAttribute('data-toggleacc'), st = loadAuthStore(); st[uid].active = !st[uid].active; saveAuthStore(st); logAudit(user, 'IT_TOGGLE_COMPTE', uid + ' -> ' + (st[uid].active ? 'Actif' : 'Désactivé')); showToast(st[uid].active ? '✅ Compte activé' : '⛔ Compte désactivé'); renderBO(); };
   }
   renderBO();
 }
-boot();
+try {
+  boot();
+} catch (err) {
+  console.error('EXCELLO PRO boot error:', err);
+  var r = document.getElementById('root');
+  if (r) {
+    r.innerHTML = '<div style="padding:24px;font-family:sans-serif;max-width:520px;margin:40px auto;background:#fff;border-radius:16px;border-left:5px solid #DC2626;box-shadow:0 10px 25px rgba(0,0,0,.1)">'
+      + '<h2 style="margin:0 0 8px;color:#991B1B;border:0;padding:0">Erreur de chargement</h2>'
+      + '<p style="font-size:13px;color:#475569;margin:0">' + String(err && err.message || err) + '</p></div>';
+  }
+}
 </script>
 <script>
-// === SYNCHRONISATION MULTI-UTILISATEURS VIA GOOGLE SHEETS ===
+// === SYNCHRONISATION MULTI-UTILISATEURS VIA GOOGLE SHEETS (AVEC FUSION CHAT) ===
 (function initGoogleSheetsSync() {
   const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbzOnrP4oHMNDpCR48hdUv73WNIYh8qQ9IzrKuuDfNsEU3RKiNv3etm7S0KXexAsRS7Akw/exec";
   const SYNC_KEYS = [
     'excello_reports_v8','excello_missions_v8','excello_credits_v8','excello_notifs_v8',
     'excello_pwd_req_v8','excello_stock_req_v8','excello_stock_adj_v8','excello_stock_trf_v8',
-    'excello_prime_cfg_v8','excello_prime_weights_v8','excello_auth_v8'
+    'excello_prime_cfg_v8','excello_prime_weights_v8','excello_auth_v8',
+    'excello_chat_v8','excello_notes_v8','excello_audit_v8'
   ];
 
   window._syncKeyToCloud = function(key, value) {
@@ -2034,7 +2590,21 @@ boot();
         if (!json || !json.ok || !json.data) return;
         let updated = false;
         SYNC_KEYS.forEach(function(k) {
-          if (typeof json.data[k] === 'string' && json.data[k] !== '' && localStorage.getItem(k) !== json.data[k]) {
+          if (typeof json.data[k] !== 'string' || json.data[k] === '') return;
+          if (k === 'excello_chat_v8' && typeof mergeChatLists === 'function') {
+            try {
+              var localArr = JSON.parse(localStorage.getItem(k) || '[]');
+              var remoteArr = JSON.parse(json.data[k] || '[]');
+              var merged = mergeChatLists(localArr, remoteArr);
+              var mergedStr = JSON.stringify(merged);
+              if (localStorage.getItem(k) !== mergedStr) {
+                localStorage.setItem(k, mergedStr);
+                updated = true;
+              }
+            } catch(e) {}
+            return;
+          }
+          if (localStorage.getItem(k) !== json.data[k]) {
             localStorage.setItem(k, json.data[k]);
             updated = true;
           }
@@ -2046,8 +2616,9 @@ boot();
       .catch(function(err) { console.warn('Sync Sheets GET error:', err); });
   }
 
+  window._forcePullFromSheets = pullFromSheets;
   pullFromSheets();
-  setInterval(pullFromSheets, 15000);
+  setInterval(pullFromSheets, 5000);
 })();
 
 // === PWA, NOTIFICATIONS NATIVES ANDROID & INSTALLATION .APK ===
