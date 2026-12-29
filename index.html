@@ -21,6 +21,40 @@
     min-height: 100dvh !important;
     padding: 20px 14px !important;
   }
+  /* === MOBILE : METTRE LA CONNEXION EN PREMIER === */
+@media (max-width: 860px) {
+  .auth-split {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 18px !important;
+    padding: 16px 14px 28px !important;
+    background-attachment: scroll !important;
+    background-position: center top !important;
+    background-size: cover !important;
+  }
+
+  /* La carte de connexion passe tout en haut */
+  .auth-card,
+  .auth-right {
+    order: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 0 !important;
+    background: rgba(7, 30, 61, 0.78) !important;
+    padding: 20px 18px !important;
+  }
+
+  /* Le texte de présentation passe en dessous */
+  .auth-left,
+  .auth-brand,
+  .auth-hero {
+    order: 2 !important;
+    width: 100% !important;
+    text-align: center !important;
+    padding-top: 4px !important;
+  }
+}
   .auth-card {
     background: rgba(7, 30, 61, 0.72) !important; /* Fond un peu plus soutenu sur mobile pour une lisibilité parfaite */
     padding: 22px 18px !important;
