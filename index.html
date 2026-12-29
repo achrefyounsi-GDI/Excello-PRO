@@ -12,54 +12,6 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <title>EXCELLO PRO · Executive Performance Dashboard & ERP Terrain</title>
 <style>
-  /* Adaptation parfaite de la photo de couverture sur mobile */
-@media (max-width: 860px) {
-  .auth-split {
-    background-attachment: scroll !important;
-    background-position: center top !important;
-    background-size: cover !important;
-    min-height: 100dvh !important;
-    padding: 20px 14px !important;
-  }
-  /* === MOBILE : METTRE LA CONNEXION EN PREMIER === */
-@media (max-width: 860px) {
-  .auth-split {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    gap: 18px !important;
-    padding: 16px 14px 28px !important;
-    background-attachment: scroll !important;
-    background-position: center top !important;
-    background-size: cover !important;
-  }
-
-  /* La carte de connexion passe tout en haut */
-  .auth-card,
-  .auth-right {
-    order: 1 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 0 !important;
-    background: rgba(7, 30, 61, 0.78) !important;
-    padding: 20px 18px !important;
-  }
-
-  /* Le texte de présentation passe en dessous */
-  .auth-left,
-  .auth-brand,
-  .auth-hero {
-    order: 2 !important;
-    width: 100% !important;
-    text-align: center !important;
-    padding-top: 4px !important;
-  }
-}
-  .auth-card {
-    background: rgba(7, 30, 61, 0.72) !important; /* Fond un peu plus soutenu sur mobile pour une lisibilité parfaite */
-    padding: 22px 18px !important;
-  }
-}
 :root{
   --navy:#071E3D;
   --navy2:#0E3B75;
@@ -100,7 +52,7 @@ html,body{
   background-color:#071E3D;
   background-image:
     linear-gradient(90deg, rgba(4,17,38,.82) 0%, rgba(7,30,61,.52) 48%, rgba(7,30,61,.28) 100%),
-    url('login-bg.jpeg'),
+    url('./login-bg.jpeg'),
     radial-gradient(circle at 18% 72%, rgba(245,166,35,.38) 0%, rgba(217,119,6,.14) 30%, transparent 58%),
     linear-gradient(145deg, #041126 0%, #071E3D 45%, #0E3B75 78%, #1E293B 100%);
   background-size:cover, cover, cover, cover;
@@ -493,9 +445,34 @@ body.dark-mode .proof-box{background:#0F172A;border-color:#334155}
   .exec-bottom-2{grid-template-columns:1fr}
 }
 @media(max-width:860px){
-  .auth-split{padding:18px 12px 24px;align-items:flex-start;background-attachment:scroll}
-  .auth-hero-wrap{grid-template-columns:1fr;gap:20px}
-  .auth-hero-left{text-align:center}
+  .auth-split{
+    padding:16px 14px 28px;
+    align-items:flex-start;
+    min-height:100dvh;
+    background-attachment:scroll !important;
+    background-position:center top !important;
+    background-size:cover !important;
+  }
+  .auth-hero-wrap{
+    display:flex !important;
+    flex-direction:column-reverse !important;
+    gap:18px;
+    align-items:stretch;
+  }
+  .auth-pane{
+    order:1 !important;
+    width:100%;
+  }
+  .auth-card{
+    max-width:100%;
+    background:rgba(7,30,61,0.80) !important;
+    padding:20px 18px !important;
+  }
+  .auth-hero-left{
+    order:2 !important;
+    text-align:center;
+    padding-top:4px;
+  }
   .auth-hero-desc{margin:0 auto 14px;font-size:14px}
   .auth-range-box,.auth-pillars,.auth-hero-foot{justify-content:center}
   .bo-sidebar,.bo-topbar{display:none !important}
