@@ -1,4 +1,4 @@
-const CACHE_NAME = 'excello-pro-v2';
+const CACHE_NAME = 'excello-pro-v5';
 const ASSETS = [
   './',
   './index.html',
